@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rink Scoreboard</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* ---------- DISPLAY (TV) ---------- */
+  body.display { background: #000; color: #fff; overflow: hidden; cursor: none; }
+  .board { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 1.1fr 1fr; align-items: center; padding: 3vw; gap: 2vw; }
+  .team { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.5vw; }
+  .team .name { font-size: 4.6vw; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; line-height: 1.05;
+                padding: .4vw 1.6vw; border-radius: .6vw; max-width: 100%; overflow-wrap: anywhere; }
+  .team .score { font-size: 22vw; font-weight: 800; line-height: .9; font-variant-numeric: tabular-nums; color: #ffd400; }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2vw; }
+  .clock { font-size: 15vw; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #ff3b30; }
+  .clock.stopped { color: #ff3b30; opacity: .85; }
+  .clock.running { color: #fff; }
+  .period-label { font-size: 2.6vw; letter-spacing: .25em; color: #aaa; font-weight: 700; }
+  .period { font-size: 9vw; font-weight: 800; line-height: 1; color: #ffd400; }
+  .hint { position: fixed; bottom: 1vw; left: 0; right: 0; text-align: center; color: #444; font-size: 1vw; cursor: default; }
+  .waiting { position: fixed; top: 1vw; right: 1.5vw; color: #f66; font-size: 1.2vw; display: none; }
+  .waiting.show { display: block; }
+
+  /* ---------- CONTROLS ---------- */
+  body.controls { background: #f2f3f5; color: #111; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tc { display: flex; flex-direction: column; gap: 10px; }
+  .tc .row { display: flex; gap: 8px; align-items: center; }
+  .tc input[type=text] { flex: 1; min-width: 0; font-size: 18px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; }
+  .tc input[type=color] { width: 44px; height: 40px; border: 1px solid #ccc; border-radius: 8px; padding: 2px; background: #fff; }
+  .bigscore { font-size: 64px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; }
+  button { font: inherit; font-size: 18px; font-weight: 600; padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer;
+           background: #e4e6ea; color: #111; touch-action: manipulation; }
+  button:hover { filter: brightness(.95); }
+  button.primary { background: #1a73e8; color: #fff; }
+  button.go { background: #1e9e48; color: #fff; }
+  button.stop { background: #d93025; color: #fff; }
+  button.goal { flex: 1; font-size: 22px; padding: 16px; background: #1e9e48; color: #fff; }
+  button.minus { width: 64px; }
+  .clockrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .clockval { font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 190px; }
+  #startStop { flex: 1; min-width: 160px; font-size: 26px; padding: 18px; }
+  .setrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .setrow input { width: 110px; font-size: 18px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .setrow select { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #ccc; }
+  .adj button { padding: 8px 12px; font-size: 15px; }
+  .periodrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .periodval { font-size: 32px; font-weight: 800; min-width: 130px; text-align: center; }
+  .muted { color: #666; font-size: 14px; }
+  .status { font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 20px; background: #fde2e1; color: #a1251b; }
+  .status.ok { background: #dcf3e3; color: #17663a; }
+  label { font-size: 14px; color: #444; }
+  @media (max-width: 640px) { .teams { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<script>
+"use strict";
+const IS_DISPLAY = location.hash === "#display";
+const CHANNEL = "rink-scoreboard-v1";
+const STORE_KEY = "rink-scoreboard-state-v1";
+
+const DEFAULT_STATE = {
+  home: { name: "HOME", color: "#1a4fb5", score: 0 },
+  away: { name: "AWAY", color: "#b51a1a", score: 0 },
+  period: 1,
+  periods: 2,          // 2 halves or 3 periods; beyond that shows OT
+  periodLen: 20 * 60000,
+  clockMs: 20 * 60000, // remaining time when the clock was last started/stopped/set
+  running: false,
+  startedAt: 0
+};
+
+function remaining(s) {
+  if (!s.running) return s.clockMs;
+  return Math.max(0, s.clockMs - (Date.now() - s.startedAt));
+}
+function fmtClock(ms) {
+  if (ms >= 60000) {
+    const total = Math.ceil(ms / 1000);
+    const m = Math.floor(total / 60), sec = total % 60;
+    return m + ":" + String(sec).padStart(2, "0");
+  }
+  const tenths = Math.ceil(ms / 100);
+  return Math.floor(tenths / 10) + "." + (tenths % 10);
+}
+function periodText(s) {
+  if (s.period > s.periods) return { label: "", value: s.period === s.periods + 1 ? "OT" : "OT" + (s.period - s.periods) };
+  return { label: s.periods === 2 ? "HALF" : "PERIOD", value: String(s.period) };
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function textOn(hex) { // pick black/white text for a background color
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? "#000" : "#fff";
+}
+let bc = null;
+try { bc = new BroadcastChannel(CHANNEL); } catch (e) {}
+
+/* ===================================================== DISPLAY */
+if (IS_DISPLAY) {
+  document.body.className = "display";
+  document.body.innerHTML = `
+    <div class="board">
+      <div class="team"><div class="name" id="hn"></div><div class="score" id="hs"></div></div>
+      <div class="center">
+        <div class="clock" id="clk"></div>
+        <div><div class="period-label" id="pl"></div><div class="period" id="pv"></div></div>
+      </div>
+      <div class="team"><div class="name" id="an"></div><div class="score" id="as"></div></div>
+    </div>
+    <div class="waiting" id="wait">Not connected to controls</div>
+    <div class="hint" id="hint">Click anywhere for full screen</div>`;
+  let state = DEFAULT_STATE, lastMsg = 0;
+  const $ = id => document.getElementById(id);
+
+  function receive(d) {
+    if (d && d.type === "sb-state") { state = d.state; lastMsg = Date.now(); }
+  }
+  window.addEventListener("message", e => receive(e.data));
+  if (bc) bc.onmessage = e => receive(e.data);
+
+  function hello() {
+    if (window.opener) { try { window.opener.postMessage({ type: "sb-hello" }, "*"); } catch (e) {} }
+    if (bc) bc.postMessage({ type: "sb-hello" });
+  }
+  hello();
+  // Keep checking in, so a reloaded controls page finds us again and shows "connected".
+  setInterval(hello, 1500);
+
+  document.addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => { $("hint").style.display = document.fullscreenElement ? "none" : ""; });
+
+  let last = "";
+  (function frame() {
+    const s = state, ms = remaining(s), p = periodText(s);
+    const key = [s.home.name, s.home.color, s.home.score, s.away.name, s.away.color, s.away.score, fmtClock(ms), s.running, p.label, p.value].join("|");
+    if (key !== last) {
+      last = key;
+      $("hn").textContent = s.home.name; $("hn").style.background = s.home.color; $("hn").style.color = textOn(s.home.color);
+      $("an").textContent = s.away.name; $("an").style.background = s.away.color; $("an").style.color = textOn(s.away.color);
+      $("hs").textContent = s.home.score; $("as").textContent = s.away.score;
+      $("clk").textContent = fmtClock(ms);
+      $("clk").className = "clock " + (s.running && ms > 0 ? "running" : "stopped");
+      $("pl").textContent = p.label; $("pv").textContent = p.value;
+      document.title = `${s.home.name} ${s.home.score} - ${s.away.score} ${s.away.name}`;
+    }
+    $("wait").classList.toggle("show", Date.now() - lastMsg > 5000);
+    requestAnimationFrame(frame);
+  })();
+}
+
+/* ===================================================== CONTROLS */
+else {
+  document.body.className = "controls";
+  document.body.innerHTML = `
+  <div class="wrap">
+    <h1>Scoreboard controls
+      <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="status" id="status">Display not open</span>
+        <button class="primary" id="open">Open scoreboard window</button>
+      </span>
+    </h1>
+
+    <div class="card">
+      <div class="clockrow">
+        <div class="clockval" id="clk"></div>
+        <button class="go" id="startStop">Start</button>
+      </div>
+      <div class="setrow adj">
+        <button data-adj="-60000">−1 min</button><button data-adj="-1000">−1 s</button>
+        <button data-adj="1000">+1 s</button><button data-adj="60000">+1 min</button>
+      </div>
+      <div class="setrow">
+        <label>Set clock</label><input id="setTime" placeholder="mm:ss" inputmode="numeric">
+        <button id="setBtn">Set</button>
+        <span style="flex:1"></span>
+        <button id="horn">Horn</button>
+      </div>
+      <p class="muted" style="margin:10px 0 0">Space bar starts and stops the clock. The horn sounds from this computer when the clock hits 0.</p>
+    </div>
+
+    <div class="teams">
+      <div class="card tc">
+        <div class="row"><input type="text" id="hname" maxlength="16"><input type="color" id="hcolor" title="Team color"></div>
+        <div class="bigscore" id="hscore"></div>
+        <div class="row"><button class="minus" data-score="home" data-d="-1">−1</button><button class="goal" data-score="home" data-d="1">Goal +1</button></div>
+      </div>
+      <div class="card tc">
+        <div class="row"><input type="text" id="aname" maxlength="16"><input type="color" id="acolor" title="Team color"></div>
+        <div class="bigscore" id="ascore"></div>
+        <div class="row"><button class="minus" data-score="away" data-d="-1">−1</button><button class="goal" data-score="away" data-d="1">Goal +1</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="periodrow">
+        <button id="pDown">◀</button>
+        <div class="periodval" id="period"></div>
+        <button id="pUp">▶</button>
+        <button id="nextPeriod" class="primary">Next period (reset clock)</button>
+      </div>
+      <div class="setrow">
+        <label>Format</label>
+        <select id="periods"><option value="2">2 halves</option><option value="3">3 periods</option></select>
+        <label>Period length</label><input id="plen" placeholder="mm:ss">
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <span class="muted">Starts a new game: scores 0, first period, full clock. Team names and colors stay.</span>
+      <button class="stop" id="newGame">New game</button>
+    </div>
+  </div>`;
+
+  const $ = id => document.getElementById(id);
+  let state;
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+  if (!state || !state.home) state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let displayWin = null, lastHello = 0;
+
+  function send() {
+    const msg = { type: "sb-state", state };
+    if (displayWin && !displayWin.closed) { try { displayWin.postMessage(msg, "*"); } catch (e) {} }
+    if (bc) bc.postMessage(msg);
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function changed() { save(); send(); render(); }
+
+  function onMsg(d, source) {
+    if (d && d.type === "sb-hello") {
+      if (source) displayWin = source;
+      lastHello = Date.now();
+      send();
+    }
+  }
+  window.addEventListener("message", e => onMsg(e.data, e.source));
+  if (bc) bc.onmessage = e => onMsg(e.data, null);
+
+  $("open").onclick = () => {
+    const url = location.href.split("#")[0] + "#display";
+    const w = window.open(url, "rinkScoreboard", "popup,width=1280,height=720");
+    if (!w) { alert("The scoreboard window was blocked. Allow pop-ups for this page, then click again."); return; }
+    displayWin = w;
+    w.focus();
+  };
+
+  // Clock
+  function parseTime(t) {
+    t = String(t).trim();
+    if (!t) return null;
+    let m = 0, s = 0;
+    if (t.includes(":")) { const [a, b] = t.split(":"); m = +a || 0; s = +b || 0; }
+    else if (t.length > 2) { m = +t.slice(0, -2); s = +t.slice(-2); } // "1500" -> 15:00
+    else { m = +t; }
+    if (!isFinite(m) || !isFinite(s)) return null;
+    return Math.max(0, (m * 60 + s) * 1000);
+  }
+  function setClock(ms) {
+    state.clockMs = Math.max(0, ms);
+    if (state.running) state.startedAt = Date.now();
+    changed();
+  }
+  function startStop() {
+    if (state.running) { state.clockMs = remaining(state); state.running = false; }
+    else { if (remaining(state) <= 0) return; state.running = true; state.startedAt = Date.now(); }
+    changed();
+  }
+  $("startStop").onclick = startStop;
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); startStop(); }
+  });
+  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => setClock(remaining(state) + +b.dataset.adj));
+  $("setBtn").onclick = () => { const v = parseTime($("setTime").value); if (v !== null) { setClock(v); $("setTime").value = ""; } };
+  $("setTime").onkeydown = e => { if (e.key === "Enter") $("setBtn").click(); };
+
+  // Horn (Web Audio, no files needed)
+  let audio = null;
+  function horn() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audio.currentTime, g = audio.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.05);
+      g.gain.setValueAtTime(0.5, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 2);
+      g.connect(audio.destination);
+      [220, 277, 330].forEach(f => { const o = audio.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 2); });
+    } catch (e) {}
+  }
+  $("horn").onclick = horn;
+
+  // Teams
+  [["home", "h"], ["away", "a"]].forEach(([k, p]) => {
+    $(p + "name").oninput = e => { state[k].name = e.target.value.toUpperCase() || (k === "home" ? "HOME" : "AWAY"); changed(); };
+    $(p + "color").oninput = e => { state[k].color = e.target.value; changed(); };
+  });
+  document.querySelectorAll("[data-score]").forEach(b => b.onclick = () => {
+    const t = state[b.dataset.score]; t.score = Math.max(0, t.score + +b.dataset.d); changed();
+  });
+
+  // Periods
+  $("pUp").onclick = () => { state.period++; changed(); };
+  $("pDown").onclick = () => { state.period = Math.max(1, state.period - 1); changed(); };
+  $("nextPeriod").onclick = () => { state.period++; state.running = false; state.clockMs = state.periodLen; changed(); };
+  $("periods").onchange = e => { state.periods = +e.target.value; changed(); };
+  $("plen").onchange = e => {
+    const v = parseTime(e.target.value);
+    if (v) { const resetClock = !state.running && state.clockMs === state.periodLen; state.periodLen = v; if (resetClock) state.clockMs = v; }
+    changed();
+  };
+  $("newGame").onclick = () => {
+    if (!confirm("Start a new game? Scores and period will reset.")) return;
+    state.home.score = 0; state.away.score = 0; state.period = 1; state.running = false; state.clockMs = state.periodLen;
+    changed();
+  };
+
+  function render() {
+    const p = periodText(state);
+    $("hscore").textContent = state.home.score; $("ascore").textContent = state.away.score;
+    if (document.activeElement !== $("hname")) $("hname").value = state.home.name;
+    if (document.activeElement !== $("aname")) $("aname").value = state.away.name;
+    $("hcolor").value = state.home.color; $("acolor").value = state.away.color;
+    $("period").textContent = (p.label ? p.label + " " : "") + p.value;
+    $("periods").value = String(state.periods);
+    if (document.activeElement !== $("plen")) $("plen").value = fmtClock(state.periodLen);
+    $("startStop").textContent = state.running ? "Stop" : "Start";
+    $("startStop").className = state.running ? "stop" : "go";
+  }
+
+  // Tick: update clock readout, detect zero, keep display in sync
+  let lastSend = 0;
+  setInterval(() => {
+    const ms = remaining(state);
+    if (state.running && ms <= 0) { state.running = false; state.clockMs = 0; changed(); horn(); }
+    $("clk").textContent = fmtClock(ms);
+    if (Date.now() - lastSend > 1000) { lastSend = Date.now(); send(); } // heartbeat for late/reloaded displays
+    const ok = (displayWin && !displayWin.closed) || Date.now() - lastHello < 4000;
+    $("status").textContent = ok ? "Display connected" : "Display not open";
+    $("status").className = "status" + (ok ? " ok" : "");
+  }, 50);
+
+  render(); send();
+}
+</script>
+</body>
+</html>

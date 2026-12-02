@@ -8,8 +8,10 @@ A simple two-screen scoreboard for an inline hockey rink. One self-contained HTM
 3. Drag the new window to the TV (built for 1080p) and click it to go full screen.
 
 ## Features
-- Team names, colors, scores
-- Game clock: start/stop (space bar), set mm:ss, ±1 s / ±1 min
-- 2 halves or 3 periods, then OT
+- LED-style board for a 1080p TV, scales to any screen
+- Saved teams with name, color and optional logo (shown in a circle, or solid color if no logo). Stored in the browser on this computer.
+- New game setup: pick home and guest from saved teams, set period and OT length
+- Game clock: start/stop (space bar), set mm:ss, ±1 s / ±1 min, tenths in the last minute
+- Period controls: Next period, OT, and a 1:00 intermission countdown
 - Horn from the controls computer at 0:00, plus a manual horn button
 - Survives a refresh of the controls page; the display reconnects on its own

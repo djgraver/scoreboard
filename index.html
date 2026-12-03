@@ -8,28 +8,32 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-  /* ================= DISPLAY (TV) ================= */
-  body.display { background: #000; color: #fff; overflow: hidden; }
-  body.display.hidecursor { cursor: none; }
-  /* Fixed 1920x1080 stage, scaled to fit whatever screen it's on */
-  .stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0;
+  /* ================= BOARD (shared by TV window and controls) ================= */
+  .boardhost { position: relative; overflow: hidden; background: #000; }
+  .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: #fff;
            background: radial-gradient(ellipse at 50% 30%, #15171c 0%, #07080a 70%); }
-  .col { position: absolute; top: 160px; display: flex; flex-direction: column; align-items: center; }
-  .col.left { left: 50px; width: 520px; }
-  .col.right { right: 50px; width: 520px; }
+  .col { position: absolute; top: 40px; display: flex; flex-direction: column; align-items: center; }
+  .col.left { left: 40px; width: 560px; }
+  .col.right { right: 40px; width: 560px; }
   .col.mid { left: 600px; width: 720px; }
-  .teamhead { height: 170px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 26px; }
-  .logo { flex: none; width: 150px; height: 150px; border-radius: 50%; background-size: cover; background-position: center;
+  .teamhead { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 24px; }
+  .logo { flex: none; width: 136px; height: 136px; border-radius: 50%; background-size: cover; background-position: center;
           border: 6px solid #fff; box-shadow: 0 0 0 4px rgba(0,0,0,.6); }
-  .tname { font-weight: 900; font-size: 96px; line-height: 1; letter-spacing: .01em; white-space: nowrap; text-transform: uppercase; }
+  .tname { font-weight: 900; font-size: 92px; line-height: 1; white-space: nowrap; text-transform: uppercase; }
   .panel { background: #0b0b0b; border: 3px solid #2b2d33; border-radius: 10px; box-shadow: inset 0 0 40px rgba(0,0,0,.9);
-           display: flex; align-items: center; justify-content: center; gap: 22px; }
-  .scorebox { margin-top: 40px; width: 520px; height: 520px; --h: 360px; }
-  .clockbox { width: 720px; height: 320px; gap: 12px; margin-top: 10px; --h: 220px; }
-  .perrow { margin-top: 60px; display: flex; align-items: center; gap: 34px; }
-  .perlabel { font-weight: 900; font-size: 92px; letter-spacing: .02em; }
-  .perbox { width: 270px; height: 230px; gap: 14px; --h: 170px; }
-  .intermission { margin-top: 50px; font-weight: 900; font-size: 64px; letter-spacing: .12em; color: #fff; visibility: hidden; }
+           display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .scorebox { margin-top: 25px; width: 400px; height: 310px; gap: 20px; --h: 250px; }
+  .penhead { margin-top: 40px; width: 100%; display: flex; gap: 20px; font-weight: 900; font-size: 54px; }
+  .penhead span:first-child { width: 180px; text-align: center; }
+  .penhead span:last-child { width: 360px; text-align: center; }
+  .penrow { margin-top: 16px; display: flex; gap: 20px; }
+  .plyr { width: 180px; height: 150px; gap: 10px; --h: 110px; }
+  .ptime { width: 360px; height: 150px; gap: 10px; --h: 110px; }
+  .clockbox { width: 720px; height: 300px; gap: 12px; --h: 210px; }
+  .perrow { margin-top: 70px; display: flex; align-items: center; gap: 34px; }
+  .perlabel { font-weight: 900; font-size: 88px; }
+  .perbox { width: 250px; height: 190px; --h: 140px; }
+  .intermission { margin-top: 90px; font-weight: 900; font-size: 64px; letter-spacing: .12em; visibility: hidden; }
   .intermission.on { visibility: visible; animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .45; } }
   .seg { flex: none; height: var(--h); width: auto; overflow: visible; }
@@ -37,176 +41,203 @@
   .seg .l { fill: currentColor; }
   .red { color: #ff2a1a; } .amber { color: #ffb000; }
   .red .seg .l, .amber .seg .l { filter: drop-shadow(0 0 6px currentColor); }
-  .hint { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #555; font-size: 18px; }
-  .waiting { position: absolute; top: 14px; right: 20px; color: #f66; font-size: 22px; display: none; }
+
+  /* ================= TV WINDOW ================= */
+  body.display { background: #000; overflow: hidden; }
+  body.display.hidecursor { cursor: none; }
+  body.display .boardhost { position: fixed; inset: 0; }
+  .hint { position: fixed; bottom: 10px; left: 0; right: 0; text-align: center; color: #555; font-size: 14px; }
+  .waiting { position: fixed; top: 10px; right: 14px; color: #f66; font-size: 16px; display: none; }
   .waiting.show { display: block; }
 
   /* ================= CONTROLS ================= */
-  body.controls { background: #f2f3f5; color: #111; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 22px; margin: 4px 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  h2 { font-size: 18px; margin: 0 0 10px; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .tc { display: flex; flex-direction: column; gap: 10px; }
-  .tc .head { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; text-transform: uppercase; min-width: 0; }
-  .tc .head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dot { flex: none; width: 40px; height: 40px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #ddd; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .bigscore { font-size: 64px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; }
-  button { font: inherit; font-size: 17px; font-weight: 600; padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer;
+  body.controls { background: #e9ebef; color: #111; }
+  .ctl { display: grid; grid-template-columns: 290px minmax(0, 1fr) 290px; gap: 12px; padding: 12px; max-width: 1900px; margin: 0 auto; align-items: start; }
+  .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .center .boardhost { width: 100%; max-width: calc((100vh - 250px) * 16 / 9); min-width: 320px; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 10px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .side h3 { margin: 0; font-size: 13px; letter-spacing: .08em; color: #777; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .dot { flex: none; width: 36px; height: 36px; border-radius: 50%; background-size: cover; background-position: center; border: 2px solid #ddd; }
+  .bigscore { font-size: 56px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; }
+  button { font: inherit; font-size: 16px; font-weight: 600; padding: 10px 14px; border: 0; border-radius: 10px; cursor: pointer;
            background: #e4e6ea; color: #111; touch-action: manipulation; }
   button:hover { filter: brightness(.95); }
+  button:disabled { opacity: .45; cursor: default; }
   button.primary { background: #1a73e8; color: #fff; }
   button.go { background: #1e9e48; color: #fff; }
   button.stop { background: #d93025; color: #fff; }
-  button.goal { flex: 1; font-size: 22px; padding: 16px; background: #1e9e48; color: #fff; }
-  button.minus { width: 64px; }
+  button.goal { flex: 1; font-size: 20px; padding: 14px; background: #1e9e48; color: #fff; }
   button.small { padding: 6px 10px; font-size: 14px; }
-  .clockrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .clockval { font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 190px; }
-  #startStop { flex: 1; min-width: 160px; font-size: 26px; padding: 18px; }
-  .setrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
-  input[type=text], select { font-size: 17px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
-  .time { width: 100px; font-variant-numeric: tabular-nums; }
-  .adj button { padding: 8px 12px; font-size: 15px; }
-  .periodrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .periodval { font-size: 28px; font-weight: 800; flex: 1; min-width: 160px; }
-  .muted { color: #666; font-size: 14px; }
+  input[type=text], select { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; min-width: 0; }
+  input[type=color] { width: 44px; height: 38px; border: 1px solid #ccc; border-radius: 8px; padding: 2px; background: #fff; }
+  .time { width: 84px; font-variant-numeric: tabular-nums; }
+  .num { width: 64px; }
+  .editor { display: none; background: #f6f7f9; border-radius: 10px; padding: 10px; flex-direction: column; gap: 8px; }
+  .editor.on { display: flex; }
+  .penlist { display: flex; flex-direction: column; gap: 6px; }
+  .pen { display: flex; align-items: center; gap: 8px; background: #fff4e0; border-radius: 8px; padding: 6px 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .clockrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .clockval { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 150px; }
+  #startStop { min-width: 160px; font-size: 24px; padding: 14px 20px; }
   .status { font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 20px; background: #fde2e1; color: #a1251b; }
   .status.ok { background: #dcf3e3; color: #17663a; }
-  label { font-size: 14px; color: #444; }
-  dialog { border: 0; border-radius: 14px; padding: 0; width: min(640px, calc(100vw - 32px)); box-shadow: 0 10px 40px rgba(0,0,0,.3); }
-  dialog::backdrop { background: rgba(0,0,0,.45); }
-  .dlg { padding: 20px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .teamlist { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; margin-bottom: 10px; }
-  .teamlist .row { padding: 6px; border: 1px solid #eee; border-radius: 10px; }
-  .teamlist .nm { flex: 1; font-weight: 700; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .editor { background: #f6f7f9; border-radius: 10px; padding: 12px; display: none; }
-  .editor.on { display: block; }
-  input[type=color] { width: 48px; height: 40px; border: 1px solid #ccc; border-radius: 8px; padding: 2px; background: #fff; }
-  hr { border: 0; border-top: 1px solid #eee; margin: 18px 0; }
-  @media (max-width: 640px) { .teams, .grid2 { grid-template-columns: 1fr; } }
+  .periodval { font-size: 22px; font-weight: 800; min-width: 120px; }
+  .muted { color: #666; font-size: 13px; }
+  label { font-size: 13px; color: #555; }
+  .sep { width: 1px; align-self: stretch; background: #e3e3e3; margin: 0 4px; }
+  @media (max-width: 1100px) {
+    .ctl { grid-template-columns: 1fr 1fr; }
+    .center { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="ledDots" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.85" fill="#fff"/></pattern>
+    <mask id="led" maskUnits="userSpaceOnUse" x="-20" y="-20" width="120" height="150"><rect x="-20" y="-20" width="120" height="150" fill="url(#ledDots)"/></mask>
+  </defs>
+</svg>
 <script>
 "use strict";
 const IS_DISPLAY = location.hash === "#display";
-const CHANNEL = "rink-scoreboard-v2";
-const STATE_KEY = "rink-scoreboard-state-v2";
+const CHANNEL = "rink-scoreboard-v3";
+const STATE_KEY = "rink-scoreboard-state-v3";
 const TEAMS_KEY = "rink-scoreboard-teams-v2";
 const INTERMISSION_MS = 60000;
+const MAX_PENS = 2;
 
 const DEFAULT_TEAMS = [
   { id: "home", name: "HOME", color: "#1a4fb5", image: "" },
   { id: "guest", name: "GUEST", color: "#b51a1a", image: "" }
 ];
-function sideFrom(t) { return { teamId: t.id, name: t.name, color: t.color, image: t.image || "", score: 0 }; }
-function freshState(home, away, periodLen, otLen) {
+function sideFrom(t, score = 0) { return { teamId: t.id, name: t.name, color: t.color, image: t.image || "", score, pens: [] }; }
+function freshState(home, away, periodLen = 20 * 60000, otLen = 5 * 60000) {
   return { home: sideFrom(home), away: sideFrom(away), period: 1, ot: false, intermission: false,
            periodLen, otLen, clockMs: periodLen, running: false, startedAt: 0 };
 }
 
+/* ---- time helpers ---- */
 function remaining(s) {
   if (!s.running) return s.clockMs;
   return Math.max(0, s.clockMs - (Date.now() - s.startedAt));
 }
+// A penalty runs with the game clock: it holds `rem` ms as of game-clock value `ref`.
+function penRemaining(s, p) {
+  if (s.intermission) return p.rem;
+  return Math.max(0, p.rem - (p.ref - remaining(s)));
+}
 function fmtClock(ms) {
   if (ms >= 60000) {
-    const total = Math.ceil(ms / 1000);
-    return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+    const t = Math.ceil(ms / 1000);
+    return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   }
   const tenths = Math.ceil(ms / 100);
   return Math.floor(tenths / 10) + "." + (tenths % 10);
 }
+function fmtMS(ms) { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
 function periodName(s) { return s.ot ? "OT" : "Period " + s.period; }
-function textOn(hex) {
-  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? "#000" : "#fff";
-}
 function logoStyle(el, side) {
   el.style.backgroundColor = side.color;
   el.style.backgroundImage = side.image ? `url("${side.image}")` : "none";
 }
+
+/* ---- LED board ---- */
+const SEGS = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg",
+               "7": "abc", "8": "abcdefg", "9": "abcdfg", " ": "", "O": "abcdef", "T": "defg", "-": "g" };
+const H = (cx, cy, L, t) => `${cx - L / 2},${cy} ${cx - L / 2 + t / 2},${cy - t / 2} ${cx + L / 2 - t / 2},${cy - t / 2} ${cx + L / 2},${cy} ${cx + L / 2 - t / 2},${cy + t / 2} ${cx - L / 2 + t / 2},${cy + t / 2}`;
+const V = (cx, cy, L, t) => `${cx},${cy - L / 2} ${cx + t / 2},${cy - L / 2 + t / 2} ${cx + t / 2},${cy + L / 2 - t / 2} ${cx},${cy + L / 2} ${cx - t / 2},${cy + L / 2 - t / 2} ${cx - t / 2},${cy - L / 2 + t / 2}`;
+const POLY = { a: H(32, 7, 44, 11), g: H(32, 52, 44, 11), d: H(32, 97, 44, 11),
+               f: V(8, 29.5, 43, 11), b: V(56, 29.5, 43, 11), e: V(8, 74.5, 43, 11), c: V(56, 74.5, 43, 11) };
+function digitSVG(ch) {
+  const on = SEGS[ch] || "";
+  let p = "";
+  for (const k of "abcdefg") p += `<polygon class="${on.includes(k) ? "l" : "g"}" points="${POLY[k]}"/>`;
+  return `<svg class="seg" viewBox="0 0 64 104"><g mask="url(#led)" transform="skewX(-5) translate(4 0)">${p}</g></svg>`;
+}
+function sepSVG(kind) {
+  const c = (cy, on) => `<circle class="${on ? "l" : "g"}" cx="11" cy="${cy}" r="6.5"/>`;
+  return `<svg class="seg" viewBox="0 0 22 104" style="margin:0 -6px"><g mask="url(#led)">${c(32, kind === ":")}${c(72, kind === ":")}${c(96, kind === ".")}</g></svg>`;
+}
+const digits = str => [...str].map(digitSVG).join("");
+function mmssHTML(ms, blank) { // 4 cells "mm:ss", leading minute digit dark
+  if (blank) return digits("  ") + sepSVG(" ") + digits("  ");
+  const t = Math.ceil(ms / 1000), m = String(Math.floor(t / 60)).padStart(2, " ").slice(-2);
+  return digits(m) + sepSVG(":") + digits(String(t % 60).padStart(2, "0"));
+}
+function clockHTML(ms, noTenths) {
+  if (ms >= 60000 || noTenths) return mmssHTML(ms);
+  const tenths = Math.ceil(ms / 100), s = String(Math.floor(tenths / 10)).padStart(2, " ");
+  return digits(s) + sepSVG(".") + digitSVG(String(tenths % 10)) + digitSVG(" ");
+}
+const twoDigits = v => digits(String(v).slice(-2).padStart(2, " "));
+
+function makeBoard(host, fitMode) {
+  host.classList.add("boardhost");
+  const side = p => `
+    <div class="teamhead"><div class="logo" data-k="${p}l"></div><div class="tname" data-k="${p}n"></div></div>
+    <div class="panel scorebox amber" data-k="${p}s"></div>
+    <div class="penhead"><span>PLYR</span><span>PENALTY</span></div>
+    <div class="penrow"><div class="panel plyr red" data-k="${p}p0"></div><div class="panel ptime amber" data-k="${p}t0"></div></div>
+    <div class="penrow"><div class="panel plyr red" data-k="${p}p1"></div><div class="panel ptime amber" data-k="${p}t1"></div></div>`;
+  host.innerHTML = `<div class="stage">
+      <div class="col left">${side("h")}</div>
+      <div class="col mid">
+        <div class="panel clockbox red" data-k="clk"></div>
+        <div class="perrow"><div class="perlabel">PERIOD</div><div class="panel perbox amber" data-k="pv"></div></div>
+        <div class="intermission" data-k="int">INTERMISSION</div>
+      </div>
+      <div class="col right">${side("a")}</div>
+    </div>`;
+  const stage = host.firstElementChild, el = {};
+  host.querySelectorAll("[data-k]").forEach(e => el[e.dataset.k] = e);
+  function fit() {
+    const w = host.clientWidth, h = host.clientHeight;
+    const k = fitMode === "contain" ? Math.min(w / 1920, h / 1080) : w / 1920;
+    stage.style.transform = `translate(${(w - 1920 * k) / 2}px, ${(h - 1080 * k) / 2}px) scale(${k})`;
+  }
+  new ResizeObserver(fit).observe(host); fit();
+  function fitName(e) {
+    let size = 92; e.style.fontSize = size + "px";
+    while (e.scrollWidth > 370 && size > 34) { size -= 4; e.style.fontSize = size + "px"; }
+  }
+  const last = {};
+  const set = (key, val, fn) => { if (last[key] !== val) { last[key] = val; fn(val); } };
+  return function render(s) {
+    for (const [k, p] of [["home", "h"], ["away", "a"]]) {
+      const t = s[k];
+      set(p + "n", t.name, v => { el[p + "n"].textContent = v; fitName(el[p + "n"]); });
+      set(p + "l", t.color + t.image, () => logoStyle(el[p + "l"], t));
+      set(p + "s", t.score, v => el[p + "s"].innerHTML = twoDigits(v));
+      for (let i = 0; i < MAX_PENS; i++) {
+        const pen = (t.pens || [])[i];
+        set(p + "p" + i, pen ? pen.num : "", v => el[p + "p" + i].innerHTML = twoDigits(v));
+        set(p + "t" + i, pen ? fmtMS(penRemaining(s, pen)) : "", v => el[p + "t" + i].innerHTML = pen ? mmssHTML(penRemaining(s, pen)) : mmssHTML(0, true));
+      }
+    }
+    set("clk", clockHTML(remaining(s), s.intermission), v => el.clk.innerHTML = v);
+    set("pv", s.ot ? "OT" : String(s.period), v => el.pv.innerHTML = v === "OT" ? digits("OT") : twoDigits(v));
+    set("int", s.intermission, v => el.int.classList.toggle("on", v));
+  };
+}
+
 let bc = null;
 try { bc = new BroadcastChannel(CHANNEL); } catch (e) {}
 
-/* ===================================================== DISPLAY */
+/* ===================================================== TV WINDOW */
 if (IS_DISPLAY) {
-  document.body.className = "display";
-  // Seven-segment LED digits drawn as SVG (no fonts or internet needed)
-  const SEGS = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg",
-                 "7": "abc", "8": "abcdefg", "9": "abcdfg", " ": "", "O": "abcdef", "T": "defg", "-": "g" };
-  const H = (cx, cy, L, t) => `${cx - L / 2},${cy} ${cx - L / 2 + t / 2},${cy - t / 2} ${cx + L / 2 - t / 2},${cy - t / 2} ${cx + L / 2},${cy} ${cx + L / 2 - t / 2},${cy + t / 2} ${cx - L / 2 + t / 2},${cy + t / 2}`;
-  const V = (cx, cy, L, t) => `${cx},${cy - L / 2} ${cx + t / 2},${cy - L / 2 + t / 2} ${cx + t / 2},${cy + L / 2 - t / 2} ${cx},${cy + L / 2} ${cx - t / 2},${cy + L / 2 - t / 2} ${cx - t / 2},${cy - L / 2 + t / 2}`;
-  const T = 11, POLY = {
-    a: H(32, 7, 44, T), g: H(32, 52, 44, T), d: H(32, 97, 44, T),
-    f: V(8, 29.5, 43, T), b: V(56, 29.5, 43, T), e: V(8, 74.5, 43, T), c: V(56, 74.5, 43, T)
-  };
-  const MASK = 'mask="url(#led)"';
-  function digitSVG(ch) {
-    const on = SEGS[ch] || "";
-    let p = "";
-    for (const k of "abcdefg") p += `<polygon class="${on.includes(k) ? "l" : "g"}" points="${POLY[k]}"/>`;
-    return `<svg class="seg" viewBox="0 0 64 104"><g ${MASK} transform="skewX(-5) translate(4 0)">${p}</g></svg>`;
-  }
-  function sepSVG(kind) { // ":" or "." or " "
-    const c = (cy, on) => `<circle class="${on ? "l" : "g"}" cx="11" cy="${cy}" r="6.5"/>`;
-    return `<svg class="seg" viewBox="0 0 22 104" style="margin:0 -6px"><g ${MASK}>${c(32, kind === ":")}${c(72, kind === ":")}${c(96, kind === ".")}</g></svg>`;
-  }
-  function clockHTML(ms, noTenths) {
-    if (ms >= 60000 || noTenths) {
-      const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60;
-      const mm = String(m).padStart(2, " ").slice(-2), ss = String(s).padStart(2, "0");
-      return digitSVG(mm[0]) + digitSVG(mm[1]) + sepSVG(":") + digitSVG(ss[0]) + digitSVG(ss[1]);
-    }
-    const tenths = Math.ceil(ms / 100), s = String(Math.floor(tenths / 10)).padStart(2, " ");
-    return digitSVG(s[0]) + digitSVG(s[1]) + sepSVG(".") + digitSVG(String(tenths % 10)) + digitSVG(" ");
-  }
-  const twoDigits = n => { const s = String(Math.min(99, n)).padStart(2, " "); return digitSVG(s[0]) + digitSVG(s[1]); };
-
-  document.body.innerHTML = `
-    <svg width="0" height="0" style="position:absolute">
-      <defs>
-        <pattern id="ledDots" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.85" fill="#fff"/></pattern>
-        <mask id="led" maskUnits="userSpaceOnUse" x="-20" y="-20" width="120" height="150"><rect x="-20" y="-20" width="120" height="150" fill="url(#ledDots)"/></mask>
-      </defs>
-    </svg>
-    <div class="stage" id="stage">
-      <div class="col left">
-        <div class="teamhead"><div class="logo" id="hl"></div><div class="tname" id="hn"></div></div>
-        <div class="panel scorebox amber" id="hs"></div>
-      </div>
-      <div class="col mid">
-        <div class="panel clockbox red" id="clk"></div>
-        <div class="perrow"><div class="perlabel" id="pl">PERIOD</div><div class="panel perbox amber" id="pv"></div></div>
-        <div class="intermission" id="int">INTERMISSION</div>
-      </div>
-      <div class="col right">
-        <div class="teamhead"><div class="logo" id="al"></div><div class="tname" id="an"></div></div>
-        <div class="panel scorebox amber" id="as"></div>
-      </div>
-      <div class="waiting" id="wait">Not connected to controls</div>
-      <div class="hint" id="hint">Click anywhere for full screen</div>
-    </div>`;
+  document.body.classList.add("display");
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  document.body.insertAdjacentHTML("beforeend", `<div class="waiting" id="wait">Not connected to controls</div><div class="hint" id="hint">Click anywhere for full screen</div>`);
+  const render = makeBoard(host, "contain");
   const $ = id => document.getElementById(id);
 
-  function fit() {
-    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
-    $("stage").style.transform = `scale(${k}) translate(-50%, -50%)`;
-  }
-  addEventListener("resize", fit); fit();
-
-  function fitName(el) { // shrink long team names to fit beside the logo
-    el.style.fontSize = "96px";
-    let size = 96;
-    while (el.scrollWidth > 330 && size > 36) { size -= 4; el.style.fontSize = size + "px"; }
-  }
-
-  let state = null, lastMsg = 0, last = {};
+  let state = null, lastMsg = 0;
   function receive(d) { if (d && d.type === "sb-state") { state = d.state; lastMsg = Date.now(); } }
   addEventListener("message", e => receive(e.data));
   if (bc) bc.onmessage = e => receive(e.data);
@@ -223,20 +254,11 @@ if (IS_DISPLAY) {
     $("hint").style.display = document.fullscreenElement ? "none" : "";
     document.body.classList.toggle("hidecursor", !!document.fullscreenElement);
   });
-
-  function set(key, val, fn) { if (last[key] !== val) { last[key] = val; fn(val); } }
+  const blank = freshState(DEFAULT_TEAMS[0], DEFAULT_TEAMS[1]);
   (function frame() {
-    const s = state || freshState(DEFAULT_TEAMS[0], DEFAULT_TEAMS[1], 20 * 60000, 5 * 60000);
-    for (const [k, p] of [["home", "h"], ["away", "a"]]) {
-      const t = s[k];
-      set(p + "name", t.name, v => { $(p + "n").textContent = v; fitName($(p + "n")); });
-      set(p + "logo", t.color + t.image, () => logoStyle($(p + "l"), t));
-      set(p + "score", t.score, v => $(p + "s").innerHTML = twoDigits(v));
-    }
-    set("clk", clockHTML(remaining(s), s.intermission), v => $("clk").innerHTML = v);
-    set("per", s.ot ? "OT" : String(s.period), v => $("pv").innerHTML = v === "OT" ? digitSVG("O") + digitSVG("T") : twoDigits(+v));
-    set("int", s.intermission, v => $("int").classList.toggle("on", v));
-    set("title", `${s.home.name} ${s.home.score} - ${s.away.score} ${s.away.name}`, v => document.title = v);
+    const s = state || blank;
+    render(s);
+    document.title = `${s.home.name} ${s.home.score} - ${s.away.score} ${s.away.name}`;
     $("wait").classList.toggle("show", Date.now() - lastMsg > 5000);
     requestAnimationFrame(frame);
   })();
@@ -244,107 +266,97 @@ if (IS_DISPLAY) {
 
 /* ===================================================== CONTROLS */
 else {
-  document.body.className = "controls";
-  document.body.innerHTML = `
-  <div class="wrap">
-    <h1>Scoreboard controls
-      <span class="row" style="flex-wrap:wrap">
-        <span class="status" id="status">Display not open</span>
-        <button class="primary" id="open">Open scoreboard window</button>
-      </span>
-    </h1>
-
-    <div class="card">
-      <div class="clockrow">
+  document.body.classList.add("controls");
+  const sidePanel = (k, label) => `
+    <div class="side">
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <h3>${label}</h3>
+        <div class="row"><div class="dot" id="${k}Dot"></div><select class="grow" id="${k}Sel"></select></div>
+        <div class="row"><button class="small grow" id="${k}Edit">Edit team</button><button class="small grow" id="${k}New">+ New team</button></div>
+        <div class="editor" id="${k}Ed">
+          <div class="row"><div class="dot" id="${k}EdDot" style="width:44px;height:44px"></div>
+            <input type="text" class="grow" id="${k}EdName" maxlength="14" placeholder="Team name">
+            <input type="color" id="${k}EdColor" title="Team color"></div>
+          <label>Logo image (optional)</label>
+          <input type="file" id="${k}EdImg" accept="image/*" style="font-size:13px;max-width:100%">
+          <div class="row">
+            <button class="small" id="${k}EdNoImg">Remove logo</button>
+            <span class="grow"></span>
+            <button class="small" id="${k}EdDel">Delete team</button>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="small" id="${k}EdCancel">Cancel</button>
+            <button class="small primary" id="${k}EdSave">Save</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <h3>SCORE</h3>
+        <div class="bigscore" id="${k}Score"></div>
+        <div class="row"><button data-score="${k}" data-d="-1">−1</button><button class="goal" data-score="${k}" data-d="1">Goal +1</button></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px">
+        <h3>PENALTIES</h3>
+        <div class="penlist" id="${k}Pens"></div>
+        <div class="row">
+          <input type="text" class="num" id="${k}PenNum" placeholder="#" maxlength="2" inputmode="numeric">
+          <select id="${k}PenLen"><option value="90000">1:30</option><option value="120000" selected>2:00</option><option value="240000">4:00</option><option value="300000">5:00</option><option value="600000">10:00</option></select>
+          <button class="small primary grow" id="${k}PenAdd">Add</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML("beforeend", `
+  <div class="ctl">
+    ${sidePanel("home", "HOME")}
+    <div class="center">
+      <div class="card clockrow">
         <div class="clockval" id="clk"></div>
         <button class="go" id="startStop">Start</button>
+        <button class="small" data-adj="-60000">−1m</button><button class="small" data-adj="-1000">−1s</button>
+        <button class="small" data-adj="1000">+1s</button><button class="small" data-adj="60000">+1m</button>
+        <span class="row"><input type="text" class="time" id="setTime" placeholder="mm:ss" inputmode="numeric"><button class="small" id="setBtn">Set</button></span>
+        <button class="small" id="horn">Horn</button>
       </div>
-      <div class="setrow adj">
-        <button data-adj="-60000">−1 min</button><button data-adj="-1000">−1 s</button>
-        <button data-adj="1000">+1 s</button><button data-adj="60000">+1 min</button>
+      <div id="board"></div>
+      <div class="card row">
+        <button class="primary" id="open">Open scoreboard on second screen</button>
+        <span class="status" id="status">Second screen not open</span>
+        <span class="muted grow" id="openMsg">Drag the new window to the TV and click it for full screen.</span>
       </div>
-      <div class="setrow">
-        <label>Set clock</label><input type="text" class="time" id="setTime" placeholder="mm:ss" inputmode="numeric">
-        <button id="setBtn">Set</button>
-        <span style="flex:1"></span>
-        <button id="horn">Horn</button>
-      </div>
-      <p class="muted" style="margin:10px 0 0">Space bar starts and stops the clock. The horn sounds from this computer when the clock hits 0.</p>
-    </div>
-
-    <div class="teams">
-      <div class="card tc">
-        <div class="head"><div class="dot" id="hdot"></div><span id="hname"></span></div>
-        <div class="bigscore" id="hscore"></div>
-        <div class="row"><button class="minus" data-score="home" data-d="-1">−1</button><button class="goal" data-score="home" data-d="1">Goal +1</button></div>
-      </div>
-      <div class="card tc">
-        <div class="head"><div class="dot" id="adot"></div><span id="aname"></span></div>
-        <div class="bigscore" id="ascore"></div>
-        <div class="row"><button class="minus" data-score="away" data-d="-1">−1</button><button class="goal" data-score="away" data-d="1">Goal +1</button></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="periodrow">
+      <div class="card row">
         <div class="periodval" id="period"></div>
         <button id="intBtn">Intermission 1:00</button>
-        <button id="nextPeriod" class="primary">Next period</button>
+        <button class="primary" id="nextPeriod">Next period</button>
         <button id="otBtn">OT</button>
+        <span class="sep"></span>
+        <label>Period</label><input type="text" class="time" id="plen">
+        <label>OT</label><input type="text" class="time" id="otlen">
+        <span class="grow"></span>
+        <button class="stop" id="newGame">New game</button>
       </div>
+      <div class="muted" id="msg">Space bar starts and stops the clock. Penalties count down with the game clock and clear themselves at 0:00.</div>
     </div>
-
-    <div class="card row" style="justify-content:space-between;flex-wrap:wrap">
-      <span class="muted">Pick teams and period length, edit saved teams.</span>
-      <button class="stop" id="newGame">New game…</button>
-    </div>
-  </div>
-
-  <dialog id="setup"><div class="dlg">
-    <h2>New game</h2>
-    <div class="grid2">
-      <div class="field"><label>Home</label><select id="selHome"></select></div>
-      <div class="field"><label>Guest</label><select id="selAway"></select></div>
-      <div class="field"><label>Period length</label><input type="text" class="time" id="plen" placeholder="mm:ss"></div>
-      <div class="field"><label>OT length</label><input type="text" class="time" id="otlen" placeholder="mm:ss"></div>
-    </div>
-    <div class="row" style="justify-content:flex-end;margin-top:16px">
-      <button id="cancelSetup">Cancel</button>
-      <button class="primary" id="startGame">Start new game</button>
-    </div>
-    <hr>
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0">Teams</h2><button class="small" id="addTeam">+ Add team</button>
-    </div>
-    <div class="teamlist" id="teamList"></div>
-    <div class="editor" id="editor">
-      <div class="row" style="flex-wrap:wrap">
-        <div class="dot" id="edDot" style="width:56px;height:56px"></div>
-        <input type="text" id="edName" maxlength="14" placeholder="Team name" style="flex:1;min-width:140px">
-        <input type="color" id="edColor" title="Team color">
-      </div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap">
-        <label>Logo image (optional)</label>
-        <input type="file" id="edImg" accept="image/*" style="max-width:220px">
-        <button class="small" id="edNoImg">Remove image</button>
-      </div>
-      <div class="row" style="justify-content:flex-end;margin-top:10px">
-        <button class="small" id="edCancel">Cancel</button>
-        <button class="small primary" id="edSave">Save team</button>
-      </div>
-    </div>
-  </div></dialog>`;
+    ${sidePanel("away", "GUEST")}
+  </div>`);
 
   const $ = id => document.getElementById(id);
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alert("Couldn't save: storage is full. Try a smaller logo image."); } };
+  function store(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch (e) { $("msg").textContent = "Couldn't save: browser storage is full. Try a smaller logo image."; }
+  }
 
   let teams = load(TEAMS_KEY, null);
-  if (!Array.isArray(teams) || !teams.length) teams = DEFAULT_TEAMS.map(t => ({ ...t }));
+  if (!Array.isArray(teams) || teams.length < 2) teams = DEFAULT_TEAMS.map(t => ({ ...t }));
   let state = load(STATE_KEY, null);
-  const firstRun = !state || !state.home || !("ot" in state);
-  if (firstRun) state = freshState(teams[0], teams[1] || teams[0], 20 * 60000, 5 * 60000);
+  if (!state || !state.home || !Array.isArray(state.home.pens)) {
+    state = freshState(teams[0], teams[1]);
+    store(TEAMS_KEY, teams);
+  }
 
+  const renderBoard = makeBoard($("board"), "width");
+
+  /* ---- sync with the TV window ---- */
   let displayWin = null, lastHello = 0;
   function send() {
     const msg = { type: "sb-state", state };
@@ -357,11 +369,11 @@ else {
   }
   addEventListener("message", e => onMsg(e.data, e.source));
   if (bc) bc.onmessage = e => onMsg(e.data, null);
-
   $("open").onclick = () => {
     const w = window.open(location.href.split("#")[0] + "#display", "rinkScoreboard", "popup,width=1280,height=720");
-    if (!w) { alert("The scoreboard window was blocked. Allow pop-ups for this page, then click again."); return; }
+    if (!w) { $("openMsg").textContent = "Your browser blocked the window. Allow pop-ups for this site (icon at the right of the address bar), then click again."; return; }
     displayWin = w; w.focus();
+    $("openMsg").textContent = "Drag the new window to the TV and click it for full screen.";
   };
 
   /* ---- clock ---- */
@@ -375,18 +387,30 @@ else {
     if (!isFinite(m) || !isFinite(s)) return null;
     return Math.max(0, (m * 60 + s) * 1000);
   }
-  function setClock(ms) { state.clockMs = Math.max(0, ms); if (state.running) state.startedAt = Date.now(); changed(); }
+  // Freeze each penalty's time left and re-anchor it to the clock value that is about to be set.
+  function rebasePens(newClock, intoIntermission) {
+    for (const k of ["home", "away"])
+      state[k].pens.forEach(p => { p.rem = penRemaining(state, p); p.ref = newClock; });
+  }
+  function setClock(ms, keepPens) {
+    ms = Math.max(0, ms);
+    if (keepPens) rebasePens(ms);
+    state.clockMs = ms;
+    if (state.running) state.startedAt = Date.now();
+    changed();
+  }
   function startStop() {
     if (state.running) { state.clockMs = remaining(state); state.running = false; }
     else { if (remaining(state) <= 0) return; state.running = true; state.startedAt = Date.now(); }
     changed();
   }
   $("startStop").onclick = startStop;
-  document.addEventListener("keydown", e => {
-    if (e.code === "Space" && !$("setup").open && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); startStop(); }
-  });
-  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => setClock(remaining(state) + +b.dataset.adj));
-  $("setBtn").onclick = () => { const v = parseTime($("setTime").value); if (v !== null) { setClock(v); $("setTime").value = ""; } };
+  const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  document.addEventListener("keydown", e => { if (e.code === "Space" && !typing(e)) { e.preventDefault(); if (!e.repeat) startStop(); } });
+  document.addEventListener("keyup", e => { if (e.code === "Space" && !typing(e)) e.preventDefault(); });
+  document.addEventListener("click", e => { if (e.target.closest("button")) e.target.closest("button").blur(); });
+  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => setClock(remaining(state) + +b.dataset.adj, false));
+  $("setBtn").onclick = () => { const v = parseTime($("setTime").value); if (v !== null) { setClock(v, true); $("setTime").value = ""; } };
   $("setTime").onkeydown = e => { if (e.key === "Enter") $("setBtn").click(); };
 
   let audio = null;
@@ -402,133 +426,171 @@ else {
   }
   $("horn").onclick = horn;
 
-  /* ---- scores ---- */
+  /* ---- periods and game ---- */
+  function goPeriod(ot) {
+    const clock = ot ? state.otLen : state.periodLen;
+    rebasePens(clock);
+    if (!ot && !state.ot) state.period++;
+    state.ot = ot; state.intermission = false; state.running = false; state.clockMs = clock;
+    changed();
+  }
+  $("nextPeriod").onclick = () => goPeriod(false);
+  $("otBtn").onclick = () => goPeriod(true);
+  $("intBtn").onclick = () => {
+    rebasePens(INTERMISSION_MS);
+    state.intermission = true; state.clockMs = INTERMISSION_MS; state.running = true; state.startedAt = Date.now();
+    changed();
+  };
+  $("plen").onchange = e => {
+    const v = parseTime(e.target.value);
+    if (v) { const atStart = !state.running && !state.ot && !state.intermission && state.clockMs === state.periodLen; state.periodLen = v; if (atStart) setClock(v, true); }
+    changed();
+  };
+  $("otlen").onchange = e => { const v = parseTime(e.target.value); if (v) state.otLen = v; changed(); };
+  let newGameArmed = 0;
+  $("newGame").onclick = () => {
+    if (Date.now() - newGameArmed > 3000) { // two taps, so a stray click can't wipe a game
+      newGameArmed = Date.now(); $("newGame").textContent = "Tap again to reset";
+      setTimeout(() => { $("newGame").textContent = "New game"; }, 3000);
+      return;
+    }
+    newGameArmed = 0; $("newGame").textContent = "New game";
+    for (const k of ["home", "away"]) { state[k].score = 0; state[k].pens = []; }
+    Object.assign(state, { period: 1, ot: false, intermission: false, running: false, clockMs: state.periodLen });
+    changed();
+  };
+
+  /* ---- teams, scores, penalties per side ---- */
+  const editing = {};
+  function fillSelects() {
+    for (const k of ["home", "away"])
+      $(k + "Sel").innerHTML = teams.map(t => `<option value="${t.id}"${t.id === state[k].teamId ? " selected" : ""}>${t.name.replace(/</g, "&lt;")}</option>`).join("");
+  }
+  function applyTeam(k, t) {
+    Object.assign(state[k], { teamId: t.id, name: t.name, color: t.color, image: t.image || "" });
+  }
+  for (const k of ["home", "away"]) {
+    let edImage = "";
+    const ed = $(k + "Ed");
+    const preview = () => logoStyle($(k + "EdDot"), { color: $(k + "EdColor").value, image: edImage });
+    function openEditor(team) {
+      editing[k] = team;
+      edImage = team ? team.image || "" : "";
+      $(k + "EdName").value = team ? team.name : "";
+      $(k + "EdColor").value = team ? team.color : "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+      $(k + "EdImg").value = "";
+      $(k + "EdDel").style.display = team ? "" : "none";
+      ed.classList.add("on"); preview(); $(k + "EdName").focus();
+    }
+    $(k + "Sel").onchange = e => { const t = teams.find(x => x.id === e.target.value); if (t) { applyTeam(k, t); changed(); } };
+    $(k + "Edit").onclick = () => openEditor(teams.find(t => t.id === state[k].teamId) || null);
+    $(k + "New").onclick = () => openEditor(null);
+    $(k + "EdCancel").onclick = () => ed.classList.remove("on");
+    $(k + "EdColor").oninput = preview;
+    $(k + "EdNoImg").onclick = () => { edImage = ""; $(k + "EdImg").value = ""; preview(); };
+    $(k + "EdImg").onchange = e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { // crop square and shrink so it stores small
+        const S = 240, c = document.createElement("canvas"), sd = Math.min(img.width, img.height);
+        c.width = c.height = S;
+        c.getContext("2d").drawImage(img, (img.width - sd) / 2, (img.height - sd) / 2, sd, sd, 0, 0, S, S);
+        edImage = c.toDataURL("image/webp", 0.85);
+        if (!edImage.startsWith("data:image/webp")) edImage = c.toDataURL("image/png");
+        URL.revokeObjectURL(img.src); preview();
+      };
+      img.src = URL.createObjectURL(f);
+    };
+    $(k + "EdSave").onclick = () => {
+      const name = $(k + "EdName").value.trim().toUpperCase();
+      if (!name) { $(k + "EdName").focus(); return; }
+      const data = { name, color: $(k + "EdColor").value, image: edImage };
+      let team = editing[k];
+      if (team) Object.assign(team, data);
+      else { team = { id: "t" + Date.now().toString(36), ...data }; teams.push(team); applyTeam(k, team); }
+      store(TEAMS_KEY, teams);
+      for (const s of ["home", "away"]) if (state[s].teamId === team.id) applyTeam(s, team);
+      ed.classList.remove("on"); fillSelects(); changed();
+    };
+    let delArmed = 0;
+    $(k + "EdDel").onclick = () => {
+      const team = editing[k];
+      if (!team) return;
+      if (teams.length <= 2) { $(k + "EdDel").textContent = "Need 2 teams"; setTimeout(() => $(k + "EdDel").textContent = "Delete team", 2000); return; }
+      if (Date.now() - delArmed > 3000) { delArmed = Date.now(); $(k + "EdDel").textContent = "Tap again to delete"; setTimeout(() => $(k + "EdDel").textContent = "Delete team", 3000); return; }
+      teams = teams.filter(t => t !== team); store(TEAMS_KEY, teams);
+      for (const s of ["home", "away"]) if (state[s].teamId === team.id) applyTeam(s, teams.find(t => t.id !== state[s === "home" ? "away" : "home"].teamId) || teams[0]);
+      ed.classList.remove("on"); fillSelects(); changed();
+    };
+
+    $(k + "PenAdd").onclick = () => {
+      if (state[k].pens.length >= MAX_PENS) return;
+      const num = $(k + "PenNum").value.replace(/\D/g, "").slice(0, 2);
+      const len = +$(k + "PenLen").value;
+      state[k].pens.push({ num, rem: len, ref: state.intermission ? 0 : remaining(state) });
+      $(k + "PenNum").value = "";
+      changed();
+    };
+    $(k + "PenNum").onkeydown = e => { if (e.key === "Enter") $(k + "PenAdd").click(); };
+  }
   document.querySelectorAll("[data-score]").forEach(b => b.onclick = () => {
     const t = state[b.dataset.score]; t.score = Math.max(0, t.score + +b.dataset.d); changed();
   });
 
-  /* ---- periods ---- */
-  $("nextPeriod").onclick = () => {
-    state.period = state.ot ? state.period : state.period + 1;
-    state.ot = false; state.intermission = false; state.running = false; state.clockMs = state.periodLen; changed();
-  };
-  $("otBtn").onclick = () => { state.ot = true; state.intermission = false; state.running = false; state.clockMs = state.otLen; changed(); };
-  $("intBtn").onclick = () => {
-    state.intermission = true; state.clockMs = INTERMISSION_MS; state.running = true; state.startedAt = Date.now(); changed();
-  };
-
-  /* ---- new game setup + teams ---- */
-  const dlg = $("setup");
-  function fillSelects() {
-    for (const [sel, side] of [[$("selHome"), "home"], [$("selAway"), "away"]]) {
-      const cur = sel.value || state[side].teamId;
-      sel.innerHTML = teams.map(t => `<option value="${t.id}">${t.name.replace(/</g, "&lt;")}</option>`).join("");
-      if (teams.some(t => t.id === cur)) sel.value = cur;
-    }
-    if ($("selHome").value === $("selAway").value && teams.length > 1)
-      $("selAway").value = teams.find(t => t.id !== $("selHome").value).id;
-  }
-  function renderTeamList() {
-    const list = $("teamList");
-    list.innerHTML = "";
-    teams.forEach(t => {
-      const row = document.createElement("div");
-      row.className = "row";
-      row.innerHTML = `<div class="dot"></div><div class="nm"></div><button class="small">Edit</button><button class="small">Delete</button>`;
-      logoStyle(row.children[0], t);
-      row.children[1].textContent = t.name;
-      row.children[2].onclick = () => openEditor(t);
-      row.children[3].onclick = () => {
-        if (teams.length <= 2) { alert("Keep at least two teams."); return; }
-        if (!confirm(`Delete ${t.name}?`)) return;
-        teams = teams.filter(x => x !== t); store(TEAMS_KEY, teams); renderTeamList(); fillSelects();
-      };
-      list.appendChild(row);
-    });
-  }
-  function openSetup() {
-    $("selHome").value = ""; $("selAway").value = "";
-    fillSelects(); renderTeamList();
-    $("plen").value = fmtClock(state.periodLen); $("otlen").value = fmtClock(state.otLen);
-    $("editor").classList.remove("on");
-    dlg.showModal();
-  }
-  $("newGame").onclick = openSetup;
-  $("cancelSetup").onclick = () => dlg.close();
-  $("startGame").onclick = () => {
-    const home = teams.find(t => t.id === $("selHome").value), away = teams.find(t => t.id === $("selAway").value);
-    if (!home || !away) return;
-    const plen = parseTime($("plen").value) || state.periodLen, otlen = parseTime($("otlen").value) || state.otLen;
-    state = freshState(home, away, plen, otlen);
-    changed(); dlg.close();
-  };
-
-  let editing = null, edImage = "";
-  function openEditor(t) {
-    editing = t;
-    edImage = t ? t.image || "" : "";
-    $("edName").value = t ? t.name : "";
-    $("edColor").value = t ? t.color : "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
-    $("edImg").value = "";
-    $("editor").classList.add("on"); previewEd(); $("edName").focus();
-  }
-  function previewEd() { logoStyle($("edDot"), { color: $("edColor").value, image: edImage }); }
-  $("edColor").oninput = previewEd;
-  $("addTeam").onclick = () => openEditor(null);
-  $("edCancel").onclick = () => $("editor").classList.remove("on");
-  $("edNoImg").onclick = () => { edImage = ""; $("edImg").value = ""; previewEd(); };
-  $("edImg").onchange = e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const img = new Image();
-    img.onload = () => { // crop to a square and shrink, so it stores small
-      const S = 240, c = document.createElement("canvas"), side = Math.min(img.width, img.height);
-      c.width = c.height = S;
-      c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
-      edImage = c.toDataURL("image/webp", 0.85);
-      if (!edImage.startsWith("data:image/webp")) edImage = c.toDataURL("image/png");
-      URL.revokeObjectURL(img.src); previewEd();
-    };
-    img.src = URL.createObjectURL(f);
-  };
-  $("edSave").onclick = () => {
-    const name = $("edName").value.trim().toUpperCase();
-    if (!name) { $("edName").focus(); return; }
-    const data = { name, color: $("edColor").value, image: edImage };
-    if (editing) Object.assign(editing, data);
-    else { editing = { id: "t" + Date.now().toString(36), ...data }; teams.push(editing); }
-    store(TEAMS_KEY, teams);
-    for (const side of ["home", "away"]) // update the live game if this team is playing
-      if (state[side].teamId === editing.id) Object.assign(state[side], data);
-    changed();
-    $("editor").classList.remove("on"); renderTeamList(); fillSelects();
-  };
-
   /* ---- render ---- */
-  function render() {
-    for (const [k, p] of [["home", "h"], ["away", "a"]]) {
-      $(p + "score").textContent = state[k].score;
-      $(p + "name").textContent = state[k].name;
-      logoStyle($(p + "dot"), state[k]);
+  function renderPens() {
+    for (const k of ["home", "away"]) {
+      const list = $(k + "Pens");
+      const key = state[k].pens.map(p => p.num + "|" + fmtMS(penRemaining(state, p))).join(",");
+      if (list.dataset.key === key) continue;
+      list.dataset.key = key;
+      list.innerHTML = "";
+      if (!state[k].pens.length) list.innerHTML = `<span class="muted">None</span>`;
+      state[k].pens.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "pen";
+        row.innerHTML = `<span class="grow"></span><button class="small">Clear</button>`;
+        row.firstChild.textContent = (p.num ? "#" + p.num : "No #") + "  ·  " + fmtMS(penRemaining(state, p));
+        row.lastChild.onclick = () => { state[k].pens.splice(i, 1); changed(); };
+        list.appendChild(row);
+      });
+      $(k + "PenAdd").disabled = state[k].pens.length >= MAX_PENS;
     }
-    $("period").textContent = state.intermission ? "Intermission (after " + periodName(state) + ")" : periodName(state);
+  }
+  function render() {
+    for (const k of ["home", "away"]) {
+      $(k + "Score").textContent = state[k].score;
+      logoStyle($(k + "Dot"), state[k]);
+      if ($(k + "Sel").value !== state[k].teamId) fillSelects();
+    }
+    $("period").textContent = state.intermission ? "Intermission" : periodName(state);
     $("startStop").textContent = state.running ? "Stop" : "Start";
     $("startStop").className = state.running ? "stop" : "go";
+    if (document.activeElement !== $("plen")) $("plen").value = fmtMS(state.periodLen);
+    if (document.activeElement !== $("otlen")) $("otlen").value = fmtMS(state.otLen);
+    renderPens();
   }
 
   let lastSend = 0;
   setInterval(() => {
     const ms = remaining(state);
     if (state.running && ms <= 0) { state.running = false; state.clockMs = 0; changed(); horn(); }
+    if (!state.intermission) for (const k of ["home", "away"]) {
+      const before = state[k].pens.length;
+      state[k].pens = state[k].pens.filter(p => penRemaining(state, p) > 0);
+      if (state[k].pens.length !== before) changed();
+    }
     $("clk").textContent = fmtClock(ms);
+    renderPens();
     if (Date.now() - lastSend > 1000) { lastSend = Date.now(); send(); }
     const ok = (displayWin && !displayWin.closed) || Date.now() - lastHello < 4000;
-    $("status").textContent = ok ? "Display connected" : "Display not open";
+    $("status").textContent = ok ? "Second screen connected" : "Second screen not open";
     $("status").className = "status" + (ok ? " ok" : "");
   }, 50);
 
-  render(); send();
-  if (firstRun) { store(TEAMS_KEY, teams); openSetup(); }
+  (function frame() { renderBoard(state); requestAnimationFrame(frame); })();
+  fillSelects(); render(); send();
 }
 </script>
 </body>

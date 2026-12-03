@@ -10,8 +10,8 @@ A simple two-screen scoreboard for an inline hockey rink. One self-contained HTM
 ## Features
 - LED-style board for a 1080p TV, scales to any screen
 - Each side: pick a saved team, Edit team (name, color, optional logo shown in a circle) or add a new one. Teams are stored in this browser.
-- Scores, and two penalty slots per team (player number + 1:30/2:00/4:00/5:00/10:00) that run with the game clock and clear at 0:00
+- Scores and shots on goal (a goal also adds a shot), and two penalty slots per team (player number + 1:30/2:00/4:00/5:00/10:00) that run with the game clock and clear at 0:00
 - Game clock: start/stop (space bar), set mm:ss, ±1 s / ±1 min, tenths in the last minute
 - Period controls: Next period, OT, and a 1:00 intermission countdown (penalties hold during intermission)
-- New game (tap twice) resets scores, penalties, period and clock
+- New game (tap twice) resets scores, shots, penalties, period and clock
 - Horn from the controls computer at 0:00, plus a manual horn button

@@ -122,6 +122,9 @@
   tr.k-goal td { background: #fff7e0; font-weight: 700; }
   tr.k-pen td { background: #fff1ef; }
   tr.k-per td { background: #eef3ff; font-weight: 700; }
+  .log td { vertical-align: middle; }
+  .log td.acts { text-align: right; padding: 3px 4px; } .log td.acts button { margin-left: 4px; min-height: 28px; padding: 2px 8px; font-size: 13px; }
+  .log input.num, .log select { height: 30px; font-size: 14px; }
   .arch { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
   .arch button { text-align: left; display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-weight: 600; background: #f3f4f6; }
   .arch .when { font-size: 12px; color: #666; font-weight: 500; }
@@ -158,7 +161,7 @@ const DEFAULT_PERIOD = 12 * 60000, DEFAULT_OT = 5 * 60000;
 
 const DEFAULT_TEAMS = [
   { id: "home", name: "HOME", color: "#1a4fb5", image: "" },
-  { id: "guest", name: "GUEST", color: "#b51a1a", image: "" }
+  { id: "guest", name: "AWAY", color: "#b51a1a", image: "" }
 ];
 function sideFrom(t, score = 0) { return { teamId: t.id, name: t.name, color: t.color, image: t.image || "", score, shots: 0, pens: [] }; }
 function freshState(home, away, periodLen = DEFAULT_PERIOD, otLen = DEFAULT_OT) {
@@ -184,6 +187,7 @@ function fmtClock(ms) {
   const tenths = Math.ceil(ms / 100);
   return Math.floor(tenths / 10) + "." + (tenths % 10);
 }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function fmtMS(ms) { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
 function periodName(s) { return s.ot ? "OT" : "Period " + s.period; }
 function logoStyle(el, side) {
@@ -396,7 +400,7 @@ else {
         <div class="setup" id="setup">
           <div class="grid">
             <div class="field"><label>Home team</label><select id="ngHome"></select></div>
-            <div class="field"><label>Guest team</label><select id="ngAway"></select></div>
+            <div class="field"><label>Away team</label><select id="ngAway"></select></div>
             <div class="field"><label>Period length</label><input type="text" class="time" id="ngPlen"></div>
             <div class="field"><label>OT length</label><input type="text" class="time" id="ngOtlen"></div>
           </div>
@@ -407,9 +411,9 @@ else {
           </div>
         </div>
       </div>
-      <div class="muted" id="msg">Space bar starts and stops the clock. Penalties count down with the game clock and clear themselves at 0:00.</div>
+      <div class="muted" id="msg"></div>
     </div>
-    ${sidePanel("away", "GUEST")}
+    ${sidePanel("away", "AWAY")}
   </div>
   <div class="lower">
     <div class="card">
@@ -444,12 +448,14 @@ else {
 
   let teams = load(TEAMS_KEY, null);
   if (!Array.isArray(teams) || teams.length < 2) teams = DEFAULT_TEAMS.map(t => ({ ...t }));
+  teams.forEach(t => { if (t.id === "guest" && t.name === "GUEST") t.name = "AWAY"; });
   let state = load(STATE_KEY, null);
   if (!state || !state.home || !Array.isArray(state.home.pens)) {
     state = freshState(teams[0], teams[1]);
     store(TEAMS_KEY, teams);
   }
   if (!state.gameStart) state.gameStart = Date.now();
+  for (const k of ["home", "away"]) { if (state[k].teamId === "guest" && state[k].name === "GUEST") state[k].name = "AWAY"; state[k].pens.forEach(p => p.id = p.id || uid()); }
   let log = load(LOG_KEY, []);
   let archive = load(ARCHIVE_KEY, []);
   if (!Array.isArray(log)) log = [];
@@ -478,16 +484,96 @@ else {
   };
 
   /* ---- game log ---- */
-  const score = () => `${state.home.score}–${state.away.score}`;
-  function addLog(text, kind = "") {
-    log.push({ at: Date.now(), per: state.intermission ? "INT" : state.ot ? "OT" : "P" + state.period, clock: fmtClock(remaining(state)), text, kind });
+  function addEvent(data, kind = "") {
+    log.push({ id: uid(), at: Date.now(), per: state.intermission ? "INT" : state.ot ? "OT" : "P" + state.period, clock: fmtClock(remaining(state)), kind, ...data });
     store(LOG_KEY, log); renderLog();
   }
-  function logRows(entries) {
-    if (!entries.length) return `<div class="muted" style="padding:8px">Nothing yet.</div>`;
-    return `<table>${entries.map(e => `<tr class="k-${e.kind || "x"}"><td class="t">${new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</td><td class="t">${esc(e.per)} ${esc(e.clock)}</td><td>${esc(e.text)}</td></tr>`).join("")}</table>`;
+  const addLog = (text, kind = "") => addEvent({ text }, kind);
+  log.forEach(e => e.id = e.id || uid());
+  // Turn log entries into text, working out the running score and shots as we go.
+  function describe(entries, names) {
+    const sc = { home: 0, away: 0 }, sh = { home: 0, away: 0 }, pens = {};
+    return entries.map(e => {
+      const nm = names[e.side] || "";
+      if (e.type === "goal") {
+        sc[e.side] = Math.max(0, sc[e.side] + e.d); if (e.d > 0) sh[e.side]++;
+        return (e.d > 0 ? `GOAL ${nm}` : `Goal taken away from ${nm}`) + ` (${sc.home}–${sc.away})`;
+      }
+      if (e.type === "shot") { sh[e.side] = Math.max(0, sh[e.side] + e.d); return (e.d > 0 ? `Shot ${nm}` : `Shot taken away from ${nm}`) + ` (${sh[e.side]})`; }
+      if (e.type === "pen") { pens[e.penId] = e; return `Penalty: ${nm} ${e.num ? "#" + e.num : "(no number)"}, ${fmtMS(e.len)}`; }
+      if (e.type === "penend") { const num = (pens[e.penId] || e).num; return `Penalty ${e.how === "over" ? "over" : "cleared"}: ${nm}${num ? " #" + num : ""}`; }
+      return e.text || "";
+    });
   }
-  function renderLog() { $("log").innerHTML = logRows(log.slice().reverse()); }
+  const when = e => new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  function logRows(entries, names) {
+    if (!entries.length) return `<div class="muted" style="padding:8px">Nothing yet.</div>`;
+    const texts = describe(entries, names);
+    return `<table>${entries.map((e, i) => `<tr class="k-${e.kind || "x"}"><td class="t">${when(e)}</td><td class="t">${esc(e.per)} ${esc(e.clock)}</td><td>${esc(texts[i])}</td></tr>`).join("")}</table>`;
+  }
+  const sideNames = () => ({ home: state.home.name, away: state.away.name });
+  let editId = null;
+  // The live log, newest first, with Edit and Delete on each line.
+  function renderLog() {
+    const box = $("log");
+    if (!log.length) { box.innerHTML = `<div class="muted" style="padding:8px">Nothing yet.</div>`; return; }
+    const texts = describe(log, sideNames());
+    const table = document.createElement("table");
+    for (let i = log.length - 1; i >= 0; i--) {
+      const e = log[i], tr = table.insertRow();
+      tr.className = "k-" + (e.kind || "x");
+      tr.insertCell().className = "t"; tr.cells[0].textContent = when(e);
+      tr.insertCell().className = "t"; tr.cells[1].textContent = `${e.per} ${e.clock}`;
+      const main = tr.insertCell(), act = tr.insertCell();
+      act.className = "t acts";
+      if (editId === e.id && e.type === "pen") {
+        main.innerHTML = `<span class="row nowrap">${esc(e.side === "home" ? "HOME" : "AWAY")} #<input type="text" class="num" maxlength="2" inputmode="numeric"><select>${PEN_OPTS}</select></span>`;
+        const [num, len] = main.querySelectorAll("input,select");
+        num.value = e.num || ""; len.value = String(e.len);
+        if (len.value !== String(e.len)) len.insertAdjacentHTML("beforeend", `<option value="${e.len}" selected>${fmtMS(e.len)}</option>`);
+        const save = mk(act, "Save", "small primary"), cancel = mk(act, "Cancel", "small");
+        save.onclick = () => editPenalty(e, num.value.replace(/\D/g, "").slice(0, 2), +len.value);
+        cancel.onclick = () => { editId = null; renderLog(); };
+        num.onkeydown = ev => { if (ev.key === "Enter") save.click(); };
+        setTimeout(() => num.focus());
+      } else {
+        main.textContent = texts[i];
+        if (e.type === "pen") mk(act, "Edit", "small").onclick = () => { editId = e.id; renderLog(); };
+        if (e.type === "goal" || e.type === "shot") mk(act, "Other team", "small").onclick = () => switchSide(e);
+        const del = mk(act, "Delete", "small");
+        del.onclick = () => { if (confirmTap(del, "Click again to delete")) deleteEntry(e); };
+      }
+    }
+    box.innerHTML = ""; box.appendChild(table);
+  }
+  function mk(parent, label, cls) { const b = document.createElement("button"); b.className = cls; b.textContent = label; parent.appendChild(b); return b; }
+  const other = k => k === "home" ? "away" : "home";
+  // Undo what a log entry did to the live game, then drop it from the log.
+  function deleteEntry(e) {
+    const t = state[e.side];
+    if (e.type === "goal") { t.score = Math.max(0, t.score - e.d); if (e.d > 0) t.shots = Math.max(0, (t.shots || 0) - 1); }
+    if (e.type === "shot") t.shots = Math.min(99, Math.max(0, (t.shots || 0) - e.d));
+    if (e.type === "pen") { t.pens = t.pens.filter(p => p.id !== e.penId); log = log.filter(x => !(x.type === "penend" && x.penId === e.penId)); }
+    log = log.filter(x => x !== e);
+    store(LOG_KEY, log); changed(); renderLog();
+  }
+  function switchSide(e) {
+    const from = state[e.side], to = state[other(e.side)];
+    if (e.type === "goal") {
+      from.score = Math.max(0, from.score - e.d); to.score = Math.max(0, to.score + e.d);
+      if (e.d > 0) { from.shots = Math.max(0, (from.shots || 0) - 1); to.shots = Math.min(99, (to.shots || 0) + 1); }
+    } else {
+      from.shots = Math.max(0, (from.shots || 0) - e.d); to.shots = Math.min(99, Math.max(0, (to.shots || 0) + e.d));
+    }
+    e.side = other(e.side);
+    store(LOG_KEY, log); changed(); renderLog();
+  }
+  function editPenalty(e, num, len) {
+    const live = state[e.side].pens.find(p => p.id === e.penId);
+    if (live) { live.num = num; live.rem = Math.max(0, live.rem + (len - e.len)); }
+    e.num = num; e.len = len; editId = null;
+    store(LOG_KEY, log); changed(); renderLog();
+  }
   const fmtDate = t => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   function renderArchive() {
     const box = $("arch");
@@ -507,7 +593,7 @@ else {
     shownGame = g;
     $("ovlTitle").textContent = `${g.home.name} ${g.home.score} – ${g.away.score} ${g.away.name}`;
     $("ovlWhen").textContent = `${fmtDate(g.start)} · Shots ${g.home.shots}–${g.away.shots}`;
-    $("ovlLog").innerHTML = logRows(g.log);
+    $("ovlLog").innerHTML = logRows(g.log, { home: g.home.name, away: g.away.name });
     resetArm($("ovlDel"));
     $("ovl").classList.add("on");
   }
@@ -621,15 +707,29 @@ else {
       });
     } catch (e) {}
   }
-  $("goalHorn").onclick = () => { goalHorn(); addLog("Goal horn"); };
-  $("periodHorn").onclick = () => { periodHorn(); addLog("Period horn"); };
+  // If sounds/goal-horn.mp3 and sounds/period-horn.mp3 sit next to this page, play those; otherwise use the built-in sounds.
+  function soundFile(src, fallback) {
+    const el = new Audio(); let ok = false;
+    el.preload = "auto";
+    el.addEventListener("canplaythrough", () => ok = true, { once: true });
+    el.addEventListener("error", () => ok = false);
+    el.src = src;
+    return () => {
+      if (!ok) { fallback(); return; }
+      try { el.pause(); el.currentTime = 0; const pr = el.play(); if (pr) pr.catch(fallback); } catch (e) { fallback(); }
+    };
+  }
+  const playGoal = soundFile("sounds/goal-horn.mp3", goalHorn);
+  const playPeriod = soundFile("sounds/period-horn.mp3", periodHorn);
+  $("goalHorn").onclick = () => { playGoal(); addLog("Goal horn"); };
+  $("periodHorn").onclick = () => { playPeriod(); addLog("Period horn"); };
 
   /* ---- periods ---- */
   // A button that asks for a second click, every time.
   function resetArm(btn) { if (btn.classList.contains("armed")) { clearTimeout(btn._t); btn.classList.remove("armed"); btn.textContent = btn._label; } }
-  function confirmTap(btn) {
+  function confirmTap(btn, ask = "Click again to confirm") {
     if (btn.classList.contains("armed")) { resetArm(btn); return true; }
-    btn._label = btn.textContent; btn.textContent = "Click again to confirm"; btn.classList.add("armed");
+    btn._label = btn.textContent; btn.textContent = ask; btn.classList.add("armed");
     btn._t = setTimeout(() => resetArm(btn), 3000);
     return false;
   }
@@ -652,13 +752,13 @@ else {
     changed(); addLog(`Period changed to ${state.period}`, "per");
   };
   $("otBtn").onclick = e => {
-    if (midPeriod() && !confirmTap(e.currentTarget)) return;
+    if (midPeriod() && !confirmTap(e.currentTarget, "Click again to start overtime")) return;
     rebasePens(state.otLen);
     state.ot = true; state.intermission = false; state.running = false; state.clockMs = state.otLen;
     changed(); addLog(`Overtime ready (${fmtMS(state.otLen)})`, "per");
   };
   $("intBtn").onclick = e => {
-    if (!confirmTap(e.currentTarget)) return;
+    if (!confirmTap(e.currentTarget, "Click again to start Intermission")) return;
     rebasePens(INTERMISSION_MS);
     state.intermission = true; state.clockMs = INTERMISSION_MS; state.running = true; state.startedAt = Date.now();
     changed(); addLog("Intermission started (1:00)", "per");
@@ -711,7 +811,7 @@ else {
       resetArm($(k + "EdDel"));
       ed.classList.add("on"); preview(); $(k + "EdName").focus();
     }
-    $(k + "Sel").onchange = e => { const t = teams.find(x => x.id === e.target.value); if (t) { applyTeam(k, t); changed(); addLog(`${k === "home" ? "Home" : "Guest"} team set to ${t.name}`); } };
+    $(k + "Sel").onchange = e => { const t = teams.find(x => x.id === e.target.value); if (t) { applyTeam(k, t); changed(); addLog(`${k === "home" ? "Home" : "Away"} team set to ${t.name}`); } };
     $(k + "Edit").onclick = () => openEditor(teams.find(t => t.id === state[k].teamId) || null);
     $(k + "New").onclick = () => openEditor(null);
     $(k + "EdCancel").onclick = () => ed.classList.remove("on");
@@ -756,9 +856,10 @@ else {
       if (state[k].pens.length >= MAX_PENS) return;
       const num = $(k + "PenNum").value.replace(/\D/g, "").slice(0, 2);
       const len = +$(k + "PenLen").value;
-      state[k].pens.push({ num, rem: len, ref: state.intermission ? 0 : remaining(state) });
+      const id = uid();
+      state[k].pens.push({ id, num, rem: len, ref: state.intermission ? 0 : remaining(state) });
       $(k + "PenNum").value = "";
-      changed(); addLog(`Penalty: ${sideName(k)} ${num ? "#" + num : "(no number)"}, ${fmtMS(len)}`, "pen");
+      changed(); addEvent({ type: "pen", side: k, penId: id, num, len }, "pen");
     };
     $(k + "PenNum").onkeydown = e => { if (e.key === "Enter") $(k + "PenAdd").click(); };
   }
@@ -768,13 +869,13 @@ else {
     t.score = Math.max(0, t.score + d);
     if (d > 0) t.shots = Math.min(99, (t.shots || 0) + 1); // a goal is also a shot on goal
     changed();
-    addLog(d > 0 ? `GOAL ${sideName(k)} (${score()})` : `Goal taken away from ${sideName(k)} (${score()})`, "goal");
+    addEvent({ type: "goal", side: k, d }, "goal");
   });
   document.querySelectorAll("[data-shots]").forEach(b => b.onclick = () => {
     const k = b.dataset.shots, t = state[k], d = +b.dataset.d;
     if (d < 0 && !t.shots) return;
     t.shots = Math.min(99, Math.max(0, (t.shots || 0) + d)); changed();
-    addLog(d > 0 ? `Shot ${sideName(k)} (${t.shots})` : `Shot taken away from ${sideName(k)} (${t.shots})`);
+    addEvent({ type: "shot", side: k, d });
   });
 
   /* ---- render ---- */
@@ -791,7 +892,7 @@ else {
         row.className = "pen";
         row.innerHTML = `<span class="grow"></span><button class="small">Clear</button>`;
         row.firstChild.textContent = (p.num ? "#" + p.num : "No #") + "  ·  " + fmtMS(penRemaining(state, p));
-        row.lastChild.onclick = () => { state[k].pens.splice(i, 1); changed(); addLog(`Penalty cleared: ${sideName(k)} ${p.num ? "#" + p.num : ""}`.trim(), "pen"); };
+        row.lastChild.onclick = () => { state[k].pens.splice(i, 1); changed(); addEvent({ type: "penend", side: k, penId: p.id, num: p.num, how: "cleared" }, "pen"); };
         list.appendChild(row);
       });
       $(k + "PenAdd").disabled = state[k].pens.length >= MAX_PENS;
@@ -819,13 +920,13 @@ else {
     const ms = remaining(state);
     if (state.running && ms <= 0) {
       const what = state.intermission ? "End of intermission" : `End of ${periodName(state)}`;
-      state.running = false; state.clockMs = 0; changed(); periodHorn(); addLog(what, "per");
+      state.running = false; state.clockMs = 0; changed(); playPeriod(); addLog(what, "per");
     }
     if (!state.intermission) for (const k of ["home", "away"]) {
       const done = state[k].pens.filter(p => penRemaining(state, p) <= 0);
       if (done.length) {
         state[k].pens = state[k].pens.filter(p => penRemaining(state, p) > 0); changed();
-        done.forEach(p => addLog(`Penalty over: ${sideName(k)} ${p.num ? "#" + p.num : ""}`.trim(), "pen"));
+        done.forEach(p => addEvent({ type: "penend", side: k, penId: p.id, num: p.num, how: "over" }, "pen"));
       }
     }
     $("clk").textContent = fmtClock(ms);

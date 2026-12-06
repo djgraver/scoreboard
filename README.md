@@ -9,10 +9,14 @@ A simple two-screen scoreboard for an inline hockey rink. One self-contained HTM
 
 ## Features
 - LED-style board for a 1080p TV, scales to any screen
-- Each side: pick a saved team, Edit team (name, color, optional logo shown in a circle) or add a new one. Teams are stored in this browser.
-- Scores and shots on goal (a goal also adds a shot), and two penalty slots per team (player number + 1:30/2:00/4:00/5:00/10:00) that run with the game clock and clear at 0:00
-- Game clock: start/stop (space bar), set mm:ss, ±1 s / ±1 min, tenths in the last minute
-- Period controls: Next period, OT, and a 1:00 intermission countdown (penalties hold during intermission)
-- Buttons that would throw away game time (Next period, Overtime, Intermission mid-period, New game) need a second tap
-- New game (tap twice) resets scores, shots, penalties, period and clock
-- Horn from the controls computer at 0:00, plus a manual horn button
+- Each side: big GOAL +1 and SHOT +1, small −1 fixes, three penalty slots, team picker with Edit team / + New team (name, color, optional logo)
+- Penalties (1:30/2:00/4:00/5:00/10:00) run with the game clock, hold during intermission and clear at 0:00
+- Game clock: start/stop (space bar), ±1s / ±10s / ±1m, set mm:ss, tenths in the last minute
+- Period −1 / Period +1, Overtime, Intermission 1:00 (asks "Click again to confirm" every time)
+- Goal Horn (long air horn) and Period Horn (buzzer); the period horn also sounds when the clock hits 0:00
+- New game: pick home and guest teams, period length (default 12:00) and OT length (default 5:00)
+- Game log of every event with time of day and game clock
+- Archive of past games (saved when a new game starts); click one to see its log
+- Export / import a JSON backup of teams and archived games
+
+Everything is stored in the browser's local storage on the computer running the controls. No server or database.

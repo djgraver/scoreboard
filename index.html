@@ -22,13 +22,13 @@
   .tname { font-weight: 900; font-size: 92px; line-height: 1; white-space: nowrap; text-transform: uppercase; }
   .panel { background: #0b0b0b; border: 3px solid #2b2d33; border-radius: 10px; box-shadow: inset 0 0 40px rgba(0,0,0,.9);
            display: flex; align-items: center; justify-content: center; gap: 14px; }
-  .scorebox { margin-top: 25px; width: 400px; height: 310px; gap: 20px; --h: 250px; }
-  .penhead { margin-top: 40px; width: 100%; display: flex; gap: 20px; font-weight: 900; font-size: 54px; }
-  .penhead span:first-child { width: 180px; text-align: center; }
-  .penhead span:last-child { width: 360px; text-align: center; }
-  .penrow { margin-top: 16px; display: flex; gap: 20px; }
-  .plyr { width: 180px; height: 150px; gap: 10px; --h: 110px; }
-  .ptime { width: 360px; height: 150px; gap: 10px; --h: 110px; }
+  .scorebox { margin-top: 22px; width: 400px; height: 300px; gap: 20px; --h: 240px; }
+  .penhead { margin-top: 26px; width: 100%; display: flex; justify-content: center; gap: 20px; font-weight: 900; font-size: 50px; }
+  .penhead span:first-child { width: 160px; text-align: center; }
+  .penhead span:last-child { width: 320px; text-align: center; }
+  .penrow { margin-top: 12px; display: flex; gap: 20px; }
+  .plyr { width: 160px; height: 112px; gap: 8px; --h: 82px; }
+  .ptime { width: 320px; height: 112px; gap: 8px; --h: 82px; }
   .clockbox { width: 720px; height: 300px; gap: 12px; --h: 210px; }
   .perrow { margin-top: 70px; display: flex; align-items: center; gap: 34px; }
   .perlabel { font-weight: 900; font-size: 88px; }
@@ -60,6 +60,7 @@
   .center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .center .boardhost { width: 100%; min-width: 320px; aspect-ratio: 16 / 9; margin: 0 auto; border-radius: 10px; }
   .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 8px; }
+  .card.rowcard { flex-direction: row; align-items: center; flex-wrap: wrap; }
   .side { display: flex; flex-direction: column; gap: 10px; }
   h3 { margin: 0; font-size: 12px; letter-spacing: .08em; color: #777; font-weight: 700; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -83,6 +84,8 @@
   button.big { width: 100%; min-height: 60px; font-size: 22px; font-weight: 800; }
   button.goal { background: #ffb000; color: #1a1200; }
   button.shot { background: #1fa64a; color: #fff; }
+  button.goalhorn { background: #e8590c; color: #fff; font-weight: 800; }
+  button.periodhorn { background: #7b3fe4; color: #fff; font-weight: 800; }
   button.fix { min-height: 36px; padding: 4px 12px; font-size: 14px; background: #eef0f3; color: #555; }
   button.small { min-height: 36px; padding: 4px 10px; font-size: 14px; }
   input[type=text], select { font: inherit; font-size: 16px; height: 40px; padding: 0 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; min-width: 0; }
@@ -94,25 +97,44 @@
   .penlist { display: flex; flex-direction: column; gap: 6px; }
   .pen { display: flex; align-items: center; gap: 8px; background: #fff1ef; border-radius: 8px; padding: 4px 4px 4px 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
   button.pen-add { background: #d93025; color: #fff; }
-  .clockcard { flex-direction: row; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .clockcard { flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; }
   .clockval { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 128px; line-height: 1; }
-  #startStop { flex: 1; min-width: 150px; min-height: 60px; font-size: 26px; font-weight: 800; }
-  .tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .tools button { min-height: 38px; padding: 4px 9px; font-size: 14px; }
-  .tools .time { width: 70px; height: 38px; }
+  #startStop { flex: none; width: 150px; min-height: 56px; font-size: 24px; font-weight: 800; }
+  .tools { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
+  .tools button { min-height: 38px; padding: 4px 8px; font-size: 14px; }
+  .tools .time { width: 72px; height: 38px; }
   .ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .status { font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 20px; background: #fde2e1; color: #a1251b; }
   .status.ok { background: #dcf3e3; color: #17663a; }
-  .periodval { font-size: 22px; font-weight: 900; min-width: 130px; }
+  .periodval { font-size: 22px; font-weight: 900; min-width: 120px; }
   .muted { color: #666; font-size: 13px; }
   label { font-size: 13px; color: #555; }
   .sep { width: 1px; align-self: stretch; background: #e3e3e3; margin: 0 4px; }
+  .setup { display: none; background: #f6f7f9; border-radius: 10px; padding: 12px; gap: 10px; flex-direction: column; }
+  .setup.on { display: flex; }
+  .setup .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; padding: 0 12px 24px; max-width: 1900px; margin: 0 auto; align-items: start; }
+  .log { max-height: 420px; overflow: auto; border-top: 1px solid #eee; }
+  .log table, .ovl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .log td, .ovl td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  .log td.t, .ovl td.t { color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; }
+  tr.k-goal td { background: #fff7e0; font-weight: 700; }
+  tr.k-pen td { background: #fff1ef; }
+  tr.k-per td { background: #eef3ff; font-weight: 700; }
+  .arch { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+  .arch button { text-align: left; display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-weight: 600; background: #f3f4f6; }
+  .arch .when { font-size: 12px; color: #666; font-weight: 500; }
+  .ovl { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 10; overflow: auto; }
+  .ovl.on { display: flex; }
+  .ovl .card { width: min(760px, 100%); }
   @media (max-width: 1100px) {
     .ctl { grid-template-columns: 1fr 1fr; }
     .center { grid-column: 1 / -1; order: -1; }
     .center .boardhost { max-width: none; }
+    .lower { grid-template-columns: 1fr; }
   }
-  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; } .setup .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -129,15 +151,18 @@ const CHANNEL = "rink-scoreboard-v3";
 const STATE_KEY = "rink-scoreboard-state-v3";
 const TEAMS_KEY = "rink-scoreboard-teams-v2";
 const INTERMISSION_MS = 60000;
-const MAX_PENS = 2;
+const MAX_PENS = 3;
+const LOG_KEY = "rink-scoreboard-log-v1";
+const ARCHIVE_KEY = "rink-scoreboard-archive-v1";
+const DEFAULT_PERIOD = 12 * 60000, DEFAULT_OT = 5 * 60000;
 
 const DEFAULT_TEAMS = [
   { id: "home", name: "HOME", color: "#1a4fb5", image: "" },
   { id: "guest", name: "GUEST", color: "#b51a1a", image: "" }
 ];
 function sideFrom(t, score = 0) { return { teamId: t.id, name: t.name, color: t.color, image: t.image || "", score, shots: 0, pens: [] }; }
-function freshState(home, away, periodLen = 20 * 60000, otLen = 5 * 60000) {
-  return { home: sideFrom(home), away: sideFrom(away), period: 1, ot: false, intermission: false,
+function freshState(home, away, periodLen = DEFAULT_PERIOD, otLen = DEFAULT_OT) {
+  return { gameStart: Date.now(), home: sideFrom(home), away: sideFrom(away), period: 1, ot: false, intermission: false,
            periodLen, otLen, clockMs: periodLen, running: false, startedAt: 0 };
 }
 
@@ -203,7 +228,8 @@ function makeBoard(host, fitMode) {
     <div class="panel scorebox amber" data-k="${p}s"></div>
     <div class="penhead"><span>PLYR</span><span>PENALTY</span></div>
     <div class="penrow"><div class="panel plyr red" data-k="${p}p0"></div><div class="panel ptime amber" data-k="${p}t0"></div></div>
-    <div class="penrow"><div class="panel plyr red" data-k="${p}p1"></div><div class="panel ptime amber" data-k="${p}t1"></div></div>`;
+    <div class="penrow"><div class="panel plyr red" data-k="${p}p1"></div><div class="panel ptime amber" data-k="${p}t1"></div></div>
+    <div class="penrow"><div class="panel plyr red" data-k="${p}p2"></div><div class="panel ptime amber" data-k="${p}t2"></div></div>`;
   host.innerHTML = `<div class="stage">
       <div class="col left">${side("h")}</div>
       <div class="col mid">
@@ -289,6 +315,7 @@ if (IS_DISPLAY) {
 /* ===================================================== CONTROLS */
 else {
   document.body.classList.add("controls");
+  const PEN_OPTS = `<option value="90000">1:30</option><option value="120000" selected>2:00</option><option value="240000">4:00</option><option value="300000">5:00</option><option value="600000">10:00</option>`;
   const sidePanel = (k, label) => `
     <div class="side">
       <div class="card">
@@ -305,7 +332,7 @@ else {
         <div class="penlist" id="${k}Pens"></div>
         <div class="row nowrap">
           <input type="text" class="num" id="${k}PenNum" placeholder="#" maxlength="2" inputmode="numeric" title="Player number">
-          <select id="${k}PenLen" title="Penalty length"><option value="90000">1:30</option><option value="120000" selected>2:00</option><option value="240000">4:00</option><option value="300000">5:00</option><option value="600000">10:00</option></select>
+          <select id="${k}PenLen" title="Penalty length">${PEN_OPTS}</select>
           <button class="pen-add grow" id="${k}PenAdd">Add</button>
         </div>
       </div>
@@ -339,44 +366,81 @@ else {
         <div class="clockval" id="clk"></div>
         <button class="go" id="startStop">START</button>
         <div class="tools">
-          <button class="small" data-adj="-60000">−1m</button><button class="small" data-adj="-1000">−1s</button>
-          <button class="small" data-adj="1000">+1s</button><button class="small" data-adj="60000">+1m</button>
+          <button data-adj="-60000">−1m</button><button data-adj="-10000">−10s</button><button data-adj="-1000">−1s</button>
+          <button data-adj="1000">+1s</button><button data-adj="10000">+10s</button><button data-adj="60000">+1m</button>
           <span class="sep"></span>
-          <input type="text" class="time" id="setTime" placeholder="mm:ss" inputmode="numeric" title="Type a time, then Set"><button class="small" id="setBtn">Set</button>
-          <span class="sep"></span>
-          <button class="small" id="horn">Horn</button>
+          <input type="text" class="time" id="setTime" placeholder="mm:ss" inputmode="numeric" title="Type a time, then Set"><button id="setBtn">Set</button>
         </div>
       </div>
       <div id="board"></div>
-      <div class="card row nowrap" style="flex-direction:row" id="openRow">
+      <div class="card rowcard nowrap" id="openRow">
         <button class="primary" id="open" style="flex:none">Open scoreboard on second screen</button>
         <span class="status ellip" id="status">Second screen not open</span>
         <span class="muted grow ellip" id="openMsg" title="Drag the new window to the TV and click it for full screen.">Drag the new window to the TV and click it for full screen.</span>
       </div>
-      <div class="card row" style="flex-direction:row" id="periodRow">
+      <div class="card rowcard" id="periodRow">
         <div class="periodval" id="period"></div>
+        <button id="perDown">Period −1</button>
+        <button class="primary" id="perUp">Period +1</button>
         <button id="intBtn">Intermission 1:00</button>
-        <button class="primary" id="nextPeriod">Next period</button>
         <button id="otBtn">Overtime</button>
-      </div>
-      <div class="card row" style="flex-direction:row" id="setupRow">
-        <h3 style="margin-right:4px">GAME SETUP</h3>
-        <label>Period length</label><input type="text" class="time" id="plen">
-        <label>OT length</label><input type="text" class="time" id="otlen">
         <span class="grow"></span>
-        <button class="stop" id="newGame">New game</button>
+        <span class="row nowrap"><button class="goalhorn" id="goalHorn">Goal Horn</button><button class="periodhorn" id="periodHorn">Period Horn</button></span>
+      </div>
+      <div class="card" id="setupRow">
+        <div class="row">
+          <h3>GAME</h3>
+          <span class="muted grow" id="gameInfo"></span>
+          <button class="stop" id="newGame">New game…</button>
+        </div>
+        <div class="setup" id="setup">
+          <div class="grid">
+            <div class="field"><label>Home team</label><select id="ngHome"></select></div>
+            <div class="field"><label>Guest team</label><select id="ngAway"></select></div>
+            <div class="field"><label>Period length</label><input type="text" class="time" id="ngPlen"></div>
+            <div class="field"><label>OT length</label><input type="text" class="time" id="ngOtlen"></div>
+          </div>
+          <div class="row">
+            <span class="muted grow">The current game and its log are saved to the archive.</span>
+            <button id="ngCancel">Cancel</button>
+            <button class="primary" id="ngStart">Start new game</button>
+          </div>
+        </div>
       </div>
       <div class="muted" id="msg">Space bar starts and stops the clock. Penalties count down with the game clock and clear themselves at 0:00.</div>
     </div>
     ${sidePanel("away", "GUEST")}
-  </div>`);
+  </div>
+  <div class="lower">
+    <div class="card">
+      <div class="row"><h3 class="grow">GAME LOG</h3><span class="muted">Newest first</span></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="card">
+      <h3>ARCHIVE</h3>
+      <div class="muted">Finished games are saved here when you start a new game. Click one to see its log.</div>
+      <div class="arch" id="arch"></div>
+      <div class="row">
+        <button class="small" id="exportBtn">Export backup</button>
+        <label class="row" style="margin:0"><button class="small" id="importBtn">Import backup</button><input type="file" id="importFile" accept="application/json,.json" style="display:none"></label>
+      </div>
+      <div class="muted">Everything is stored in this browser on this computer. Export a backup to keep it safe or move it to another computer.</div>
+    </div>
+  </div>
+  <div class="ovl" id="ovl"><div class="card">
+    <div class="row"><h2 class="grow" id="ovlTitle" style="margin:0;font-size:20px"></h2><button id="ovlClose">Close</button></div>
+    <div class="muted" id="ovlWhen"></div>
+    <div class="log" id="ovlLog" style="max-height:none"></div>
+    <div class="row" style="justify-content:flex-end"><button class="small" id="ovlDel">Delete this game</button></div>
+  </div></div>`);
 
   const $ = id => document.getElementById(id);
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   function store(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); }
-    catch (e) { $("msg").textContent = "Couldn't save: browser storage is full. Try a smaller logo image."; }
+    catch (e) { $("msg").textContent = "Couldn't save: browser storage is full. Try a smaller logo image, or export and delete old games."; $("msg").style.color = "#a1251b"; }
   }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   let teams = load(TEAMS_KEY, null);
   if (!Array.isArray(teams) || teams.length < 2) teams = DEFAULT_TEAMS.map(t => ({ ...t }));
@@ -385,6 +449,11 @@ else {
     state = freshState(teams[0], teams[1]);
     store(TEAMS_KEY, teams);
   }
+  if (!state.gameStart) state.gameStart = Date.now();
+  let log = load(LOG_KEY, []);
+  let archive = load(ARCHIVE_KEY, []);
+  if (!Array.isArray(log)) log = [];
+  if (!Array.isArray(archive)) archive = [];
 
   const renderBoard = makeBoard($("board"), "width");
 
@@ -406,7 +475,76 @@ else {
     if (!w) { $("msg").textContent = "Your browser blocked the scoreboard window. Allow pop-ups for this site (icon at the right of the address bar), then click Open again."; $("msg").style.color = "#a1251b"; $("msg").scrollIntoView({ block: "nearest" }); return; }
     $("msg").style.color = "";
     displayWin = w; w.focus();
-    $("openMsg").textContent = "Drag the new window to the TV and click it for full screen.";
+  };
+
+  /* ---- game log ---- */
+  const score = () => `${state.home.score}–${state.away.score}`;
+  function addLog(text, kind = "") {
+    log.push({ at: Date.now(), per: state.intermission ? "INT" : state.ot ? "OT" : "P" + state.period, clock: fmtClock(remaining(state)), text, kind });
+    store(LOG_KEY, log); renderLog();
+  }
+  function logRows(entries) {
+    if (!entries.length) return `<div class="muted" style="padding:8px">Nothing yet.</div>`;
+    return `<table>${entries.map(e => `<tr class="k-${e.kind || "x"}"><td class="t">${new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</td><td class="t">${esc(e.per)} ${esc(e.clock)}</td><td>${esc(e.text)}</td></tr>`).join("")}</table>`;
+  }
+  function renderLog() { $("log").innerHTML = logRows(log.slice().reverse()); }
+  const fmtDate = t => new Date(t).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  function renderArchive() {
+    const box = $("arch");
+    if (!archive.length) { box.innerHTML = `<div class="muted" style="padding:6px 0">No saved games yet.</div>`; return; }
+    box.innerHTML = "";
+    archive.slice().sort((a, b) => b.start - a.start).forEach(g => {
+      const b = document.createElement("button");
+      b.innerHTML = `<span></span><span class="when"></span>`;
+      b.children[0].textContent = `${g.home.name} ${g.home.score} – ${g.away.score} ${g.away.name}`;
+      b.children[1].textContent = fmtDate(g.start);
+      b.onclick = () => openGame(g);
+      box.appendChild(b);
+    });
+  }
+  let shownGame = null;
+  function openGame(g) {
+    shownGame = g;
+    $("ovlTitle").textContent = `${g.home.name} ${g.home.score} – ${g.away.score} ${g.away.name}`;
+    $("ovlWhen").textContent = `${fmtDate(g.start)} · Shots ${g.home.shots}–${g.away.shots}`;
+    $("ovlLog").innerHTML = logRows(g.log);
+    resetArm($("ovlDel"));
+    $("ovl").classList.add("on");
+  }
+  $("ovlClose").onclick = () => $("ovl").classList.remove("on");
+  $("ovl").onclick = e => { if (e.target === $("ovl")) $("ovl").classList.remove("on"); };
+  addEventListener("keydown", e => { if (e.key === "Escape") $("ovl").classList.remove("on"); });
+  $("ovlDel").onclick = e => {
+    if (!confirmTap(e.currentTarget)) return;
+    archive = archive.filter(g => g !== shownGame); store(ARCHIVE_KEY, archive);
+    $("ovl").classList.remove("on"); renderArchive();
+  };
+  function archiveCurrent() {
+    if (!log.some(e => e.kind !== "start")) return; // nothing happened, nothing to keep
+    const side = k => ({ name: state[k].name, color: state[k].color, score: state[k].score, shots: state[k].shots || 0 });
+    archive.push({ id: "g" + state.gameStart.toString(36), start: state.gameStart, end: Date.now(), home: side("home"), away: side("away"), log });
+    store(ARCHIVE_KEY, archive); renderArchive();
+  }
+  $("exportBtn").onclick = () => {
+    const data = JSON.stringify({ app: "rink-scoreboard", exported: new Date().toISOString(), teams, archive }, null, 1);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    a.download = `scoreboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("importBtn").onclick = e => { e.preventDefault(); $("importFile").click(); };
+  $("importFile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      let ng = 0, nt = 0;
+      for (const g of d.archive || []) if (g && g.id && !archive.some(x => x.id === g.id)) { archive.push(g); ng++; }
+      for (const t of d.teams || []) if (t && t.id && !teams.some(x => x.id === t.id)) { teams.push(t); nt++; }
+      store(ARCHIVE_KEY, archive); store(TEAMS_KEY, teams); renderArchive(); fillSelects();
+      $("msg").style.color = ""; $("msg").textContent = `Imported ${ng} game${ng === 1 ? "" : "s"} and ${nt} team${nt === 1 ? "" : "s"}.`;
+    } catch (err) { $("msg").style.color = "#a1251b"; $("msg").textContent = "That file isn't a scoreboard backup."; }
   };
 
   /* ---- clock ---- */
@@ -421,7 +559,7 @@ else {
     return Math.max(0, (m * 60 + s) * 1000);
   }
   // Freeze each penalty's time left and re-anchor it to the clock value that is about to be set.
-  function rebasePens(newClock, intoIntermission) {
+  function rebasePens(newClock) {
     for (const k of ["home", "away"])
       state[k].pens.forEach(p => { p.rem = penRemaining(state, p); p.ref = newClock; });
   }
@@ -433,82 +571,132 @@ else {
     changed();
   }
   function startStop() {
-    if (state.running) { state.clockMs = remaining(state); state.running = false; }
-    else { if (remaining(state) <= 0) return; state.running = true; state.startedAt = Date.now(); }
+    if (state.running) { state.clockMs = remaining(state); state.running = false; addLog("Clock stopped"); }
+    else { if (remaining(state) <= 0) return; state.running = true; state.startedAt = Date.now(); addLog("Clock started"); }
     changed();
   }
   $("startStop").onclick = startStop;
   const typing = e => /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
-  document.addEventListener("keydown", e => { if (e.code === "Space" && !typing(e)) { e.preventDefault(); if (!e.repeat) startStop(); } });
+  document.addEventListener("keydown", e => { if (e.code === "Space" && !typing(e) && !$("ovl").classList.contains("on")) { e.preventDefault(); if (!e.repeat) startStop(); } });
   document.addEventListener("keyup", e => { if (e.code === "Space" && !typing(e)) e.preventDefault(); });
   document.addEventListener("click", e => { if (e.target.closest("button")) e.target.closest("button").blur(); });
-  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => setClock(remaining(state) + +b.dataset.adj, false));
-  $("setBtn").onclick = () => { const v = parseTime($("setTime").value); if (v !== null) { setClock(v, true); $("setTime").value = ""; } };
+  document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => {
+    setClock(remaining(state) + +b.dataset.adj, false);
+    addLog(`Clock adjusted ${b.textContent} to ${fmtClock(remaining(state))}`);
+  });
+  $("setBtn").onclick = () => { const v = parseTime($("setTime").value); if (v !== null) { setClock(v, true); $("setTime").value = ""; addLog(`Clock set to ${fmtClock(v)}`); } };
   $("setTime").onkeydown = e => { if (e.key === "Enter") $("setBtn").click(); };
 
+  /* ---- horns (made with Web Audio, no sound files) ---- */
   let audio = null;
-  function horn() {
+  function ctx() { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; }
+  function goalHorn() { // long, low "brrrroooooo" air horn
     try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const t = audio.currentTime, g = audio.createGain();
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.05);
-      g.gain.setValueAtTime(0.5, t + 1.8); g.gain.exponentialRampToValueAtTime(0.0001, t + 2);
-      g.connect(audio.destination);
-      [220, 277, 330].forEach(f => { const o = audio.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + 2); });
+      const a = ctx(), t = a.currentTime, dur = 3.6;
+      const out = a.createGain(), lp = a.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 1400; lp.Q.value = 0.7;
+      out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.55, t + 0.12);
+      out.gain.setValueAtTime(0.55, t + dur - 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const trem = a.createGain(); trem.gain.value = 1; // the "brrr" flutter at the start
+      const lfo = a.createOscillator(), lfoAmt = a.createGain();
+      lfo.frequency.value = 22; lfoAmt.gain.setValueAtTime(0.6, t); lfoAmt.gain.linearRampToValueAtTime(0, t + 0.9);
+      lfo.connect(lfoAmt); lfoAmt.connect(trem.gain); lfo.start(t); lfo.stop(t + dur);
+      trem.connect(lp); lp.connect(out); out.connect(a.destination);
+      [[110, 0], [111.2, 0], [138.6, 0], [165, 0], [220, 0]].forEach(([f]) => {
+        const o = a.createOscillator(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(f * 0.94, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.35);
+        o.connect(trem); o.start(t); o.stop(t + dur);
+      });
     } catch (e) {}
   }
-  $("horn").onclick = horn;
+  function periodHorn() { // harsh flat buzzer
+    try {
+      const a = ctx(), t = a.currentTime, dur = 2;
+      const out = a.createGain();
+      out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.32, t + 0.02);
+      out.gain.setValueAtTime(0.32, t + dur - 0.05); out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      out.connect(a.destination);
+      [[392, "square"], [396, "square"], [196, "sawtooth"]].forEach(([f, type]) => {
+        const o = a.createOscillator(); o.type = type; o.frequency.value = f; o.connect(out); o.start(t); o.stop(t + dur);
+      });
+    } catch (e) {}
+  }
+  $("goalHorn").onclick = () => { goalHorn(); addLog("Goal horn"); };
+  $("periodHorn").onclick = () => { periodHorn(); addLog("Period horn"); };
 
-  /* ---- periods and game ---- */
-  function goPeriod(ot) {
-    const clock = ot ? state.otLen : state.periodLen;
-    rebasePens(clock);
-    if (!ot && !state.ot) state.period++;
-    state.ot = ot; state.intermission = false; state.running = false; state.clockMs = clock;
-    changed();
-  }
-  // Buttons that would throw away game time need a second tap while a period is under way.
-  function midPeriod() {
-    const ms = remaining(state);
-    return state.running || (!state.intermission && ms > 0 && ms !== (state.ot ? state.otLen : state.periodLen));
-  }
-  function confirmTap(btn, need) {
-    if (!need) return true;
-    if (btn.classList.contains("armed")) { clearTimeout(btn._t); btn.classList.remove("armed"); btn.textContent = btn._label; return true; }
-    btn._label = btn.textContent; btn.textContent = "Tap again"; btn.classList.add("armed");
-    btn._t = setTimeout(() => { btn.classList.remove("armed"); btn.textContent = btn._label; }, 3000);
+  /* ---- periods ---- */
+  // A button that asks for a second click, every time.
+  function resetArm(btn) { if (btn.classList.contains("armed")) { clearTimeout(btn._t); btn.classList.remove("armed"); btn.textContent = btn._label; } }
+  function confirmTap(btn) {
+    if (btn.classList.contains("armed")) { resetArm(btn); return true; }
+    btn._label = btn.textContent; btn.textContent = "Click again to confirm"; btn.classList.add("armed");
+    btn._t = setTimeout(() => resetArm(btn), 3000);
     return false;
   }
-  $("nextPeriod").onclick = e => { if (confirmTap(e.currentTarget, midPeriod())) goPeriod(false); };
-  $("otBtn").onclick = e => { if (confirmTap(e.currentTarget, midPeriod())) goPeriod(true); };
+  function midPeriod() {
+    const ms = remaining(state);
+    if (state.intermission) return false;
+    return state.running || (ms > 0 && ms !== (state.ot ? state.otLen : state.periodLen));
+  }
+  $("perUp").onclick = () => {
+    if (state.ot) return;
+    if (midPeriod()) { state.period++; changed(); addLog(`Period changed to ${state.period}`, "per"); return; } // fix the number only, keep the clock
+    rebasePens(state.periodLen);
+    state.period++; state.intermission = false; state.running = false; state.clockMs = state.periodLen;
+    changed(); addLog(`Period ${state.period} ready (${fmtMS(state.periodLen)})`, "per");
+  };
+  $("perDown").onclick = () => {
+    if (state.ot) state.ot = false;
+    else if (state.period > 1) state.period--;
+    else return;
+    changed(); addLog(`Period changed to ${state.period}`, "per");
+  };
+  $("otBtn").onclick = e => {
+    if (midPeriod() && !confirmTap(e.currentTarget)) return;
+    rebasePens(state.otLen);
+    state.ot = true; state.intermission = false; state.running = false; state.clockMs = state.otLen;
+    changed(); addLog(`Overtime ready (${fmtMS(state.otLen)})`, "per");
+  };
   $("intBtn").onclick = e => {
-    if (!confirmTap(e.currentTarget, midPeriod())) return;
+    if (!confirmTap(e.currentTarget)) return;
     rebasePens(INTERMISSION_MS);
     state.intermission = true; state.clockMs = INTERMISSION_MS; state.running = true; state.startedAt = Date.now();
-    changed();
+    changed(); addLog("Intermission started (1:00)", "per");
   };
-  $("plen").onchange = e => {
-    const v = parseTime(e.target.value);
-    if (v) { const atStart = !state.running && !state.ot && !state.intermission && state.clockMs === state.periodLen; state.periodLen = v; if (atStart) setClock(v, true); }
-    changed();
+
+  /* ---- new game ---- */
+  function fillNewGame() {
+    const opts = sel => teams.map(t => `<option value="${t.id}"${t.id === sel ? " selected" : ""}>${esc(t.name)}</option>`).join("");
+    $("ngHome").innerHTML = opts(state.home.teamId);
+    $("ngAway").innerHTML = opts(state.away.teamId);
+    $("ngPlen").value = fmtMS(DEFAULT_PERIOD); $("ngOtlen").value = fmtMS(DEFAULT_OT);
+  }
+  $("newGame").onclick = () => {
+    const on = !$("setup").classList.contains("on");
+    $("setup").classList.toggle("on", on);
+    if (on) { fillNewGame(); $("setup").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   };
-  $("otlen").onchange = e => { const v = parseTime(e.target.value); if (v) state.otLen = v; changed(); };
-  $("newGame").onclick = e => {
-    if (!confirmTap(e.currentTarget, true)) return; // two taps, so a stray click can't wipe a game
-    for (const k of ["home", "away"]) { state[k].score = 0; state[k].shots = 0; state[k].pens = []; }
-    Object.assign(state, { period: 1, ot: false, intermission: false, running: false, clockMs: state.periodLen });
-    changed();
+  $("ngCancel").onclick = () => $("setup").classList.remove("on");
+  $("ngStart").onclick = () => {
+    const home = teams.find(t => t.id === $("ngHome").value), away = teams.find(t => t.id === $("ngAway").value);
+    if (!home || !away) return;
+    archiveCurrent();
+    state = freshState(home, away, parseTime($("ngPlen").value) || DEFAULT_PERIOD, parseTime($("ngOtlen").value) || DEFAULT_OT);
+    log = []; addLog(`New game: ${home.name} vs ${away.name}, ${fmtMS(state.periodLen)} periods, ${fmtMS(state.otLen)} OT`, "start");
+    $("setup").classList.remove("on");
+    fillSelects(); changed();
   };
 
   /* ---- teams, scores, penalties per side ---- */
   const editing = {};
   function fillSelects() {
     for (const k of ["home", "away"])
-      $(k + "Sel").innerHTML = teams.map(t => `<option value="${t.id}"${t.id === state[k].teamId ? " selected" : ""}>${t.name.replace(/</g, "&lt;")}</option>`).join("");
+      $(k + "Sel").innerHTML = teams.map(t => `<option value="${t.id}"${t.id === state[k].teamId ? " selected" : ""}>${esc(t.name)}</option>`).join("");
   }
   function applyTeam(k, t) {
     Object.assign(state[k], { teamId: t.id, name: t.name, color: t.color, image: t.image || "" });
   }
+  const sideName = k => state[k].name;
   for (const k of ["home", "away"]) {
     let edImage = "";
     const ed = $(k + "Ed");
@@ -520,9 +708,10 @@ else {
       $(k + "EdColor").value = team ? team.color : "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
       $(k + "EdImg").value = "";
       $(k + "EdDel").style.display = team ? "" : "none";
+      resetArm($(k + "EdDel"));
       ed.classList.add("on"); preview(); $(k + "EdName").focus();
     }
-    $(k + "Sel").onchange = e => { const t = teams.find(x => x.id === e.target.value); if (t) { applyTeam(k, t); changed(); } };
+    $(k + "Sel").onchange = e => { const t = teams.find(x => x.id === e.target.value); if (t) { applyTeam(k, t); changed(); addLog(`${k === "home" ? "Home" : "Guest"} team set to ${t.name}`); } };
     $(k + "Edit").onclick = () => openEditor(teams.find(t => t.id === state[k].teamId) || null);
     $(k + "New").onclick = () => openEditor(null);
     $(k + "EdCancel").onclick = () => ed.classList.remove("on");
@@ -553,12 +742,11 @@ else {
       for (const s of ["home", "away"]) if (state[s].teamId === team.id) applyTeam(s, team);
       ed.classList.remove("on"); fillSelects(); changed();
     };
-    let delArmed = 0;
-    $(k + "EdDel").onclick = () => {
+    $(k + "EdDel").onclick = e => {
       const team = editing[k];
       if (!team) return;
       if (teams.length <= 2) { $(k + "EdDel").textContent = "Need 2 teams"; setTimeout(() => $(k + "EdDel").textContent = "Delete team", 2000); return; }
-      if (Date.now() - delArmed > 3000) { delArmed = Date.now(); $(k + "EdDel").textContent = "Tap again to delete"; setTimeout(() => $(k + "EdDel").textContent = "Delete team", 3000); return; }
+      if (!confirmTap(e.currentTarget)) return;
       teams = teams.filter(t => t !== team); store(TEAMS_KEY, teams);
       for (const s of ["home", "away"]) if (state[s].teamId === team.id) applyTeam(s, teams.find(t => t.id !== state[s === "home" ? "away" : "home"].teamId) || teams[0]);
       ed.classList.remove("on"); fillSelects(); changed();
@@ -570,18 +758,23 @@ else {
       const len = +$(k + "PenLen").value;
       state[k].pens.push({ num, rem: len, ref: state.intermission ? 0 : remaining(state) });
       $(k + "PenNum").value = "";
-      changed();
+      changed(); addLog(`Penalty: ${sideName(k)} ${num ? "#" + num : "(no number)"}, ${fmtMS(len)}`, "pen");
     };
     $(k + "PenNum").onkeydown = e => { if (e.key === "Enter") $(k + "PenAdd").click(); };
   }
   document.querySelectorAll("[data-score]").forEach(b => b.onclick = () => {
-    const t = state[b.dataset.score], d = +b.dataset.d;
+    const k = b.dataset.score, t = state[k], d = +b.dataset.d;
+    if (d < 0 && t.score === 0) return;
     t.score = Math.max(0, t.score + d);
     if (d > 0) t.shots = Math.min(99, (t.shots || 0) + 1); // a goal is also a shot on goal
     changed();
+    addLog(d > 0 ? `GOAL ${sideName(k)} (${score()})` : `Goal taken away from ${sideName(k)} (${score()})`, "goal");
   });
   document.querySelectorAll("[data-shots]").forEach(b => b.onclick = () => {
-    const t = state[b.dataset.shots]; t.shots = Math.min(99, Math.max(0, (t.shots || 0) + +b.dataset.d)); changed();
+    const k = b.dataset.shots, t = state[k], d = +b.dataset.d;
+    if (d < 0 && !t.shots) return;
+    t.shots = Math.min(99, Math.max(0, (t.shots || 0) + d)); changed();
+    addLog(d > 0 ? `Shot ${sideName(k)} (${t.shots})` : `Shot taken away from ${sideName(k)} (${t.shots})`);
   });
 
   /* ---- render ---- */
@@ -598,7 +791,7 @@ else {
         row.className = "pen";
         row.innerHTML = `<span class="grow"></span><button class="small">Clear</button>`;
         row.firstChild.textContent = (p.num ? "#" + p.num : "No #") + "  ·  " + fmtMS(penRemaining(state, p));
-        row.lastChild.onclick = () => { state[k].pens.splice(i, 1); changed(); };
+        row.lastChild.onclick = () => { state[k].pens.splice(i, 1); changed(); addLog(`Penalty cleared: ${sideName(k)} ${p.num ? "#" + p.num : ""}`.trim(), "pen"); };
         list.appendChild(row);
       });
       $(k + "PenAdd").disabled = state[k].pens.length >= MAX_PENS;
@@ -613,43 +806,48 @@ else {
       if ($(k + "Sel").value !== state[k].teamId) fillSelects();
     }
     $("period").textContent = state.intermission ? "Intermission" : periodName(state);
+    $("perUp").disabled = state.ot;
+    $("perDown").disabled = !state.ot && state.period <= 1;
     $("startStop").textContent = state.running ? "STOP" : "START";
     $("startStop").className = state.running ? "stop" : "go";
-    if (document.activeElement !== $("plen")) $("plen").value = fmtMS(state.periodLen);
-    if (document.activeElement !== $("otlen")) $("otlen").value = fmtMS(state.otLen);
+    $("gameInfo").textContent = `Started ${fmtDate(state.gameStart)} · ${fmtMS(state.periodLen)} periods · ${fmtMS(state.otLen)} OT`;
     renderPens();
   }
 
   let lastSend = 0;
   setInterval(() => {
     const ms = remaining(state);
-    if (state.running && ms <= 0) { state.running = false; state.clockMs = 0; changed(); horn(); }
+    if (state.running && ms <= 0) {
+      const what = state.intermission ? "End of intermission" : `End of ${periodName(state)}`;
+      state.running = false; state.clockMs = 0; changed(); periodHorn(); addLog(what, "per");
+    }
     if (!state.intermission) for (const k of ["home", "away"]) {
-      const before = state[k].pens.length;
-      state[k].pens = state[k].pens.filter(p => penRemaining(state, p) > 0);
-      if (state[k].pens.length !== before) changed();
+      const done = state[k].pens.filter(p => penRemaining(state, p) <= 0);
+      if (done.length) {
+        state[k].pens = state[k].pens.filter(p => penRemaining(state, p) > 0); changed();
+        done.forEach(p => addLog(`Penalty over: ${sideName(k)} ${p.num ? "#" + p.num : ""}`.trim(), "pen"));
+      }
     }
     $("clk").textContent = fmtClock(ms);
     renderPens();
     if (Date.now() - lastSend > 1000) { lastSend = Date.now(); send(); }
     const ok = (displayWin && !displayWin.closed) || Date.now() - lastHello < 4000;
     $("status").textContent = ok ? "Second screen connected" : "Second screen not open";
-    $("status").className = "status" + (ok ? " ok" : "");
+    $("status").className = "status ellip" + (ok ? " ok" : "");
   }, 50);
 
   // Size the board so the clock, board and period buttons all fit on screen without scrolling.
   function fitBoard() {
     const host = $("board"), cs = getComputedStyle(document.querySelector(".ctl"));
     if (innerWidth <= 1100) { host.style.maxWidth = ""; return; }
-    const gap = 10, used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) +
-      document.querySelector(".clockcard").offsetHeight + $("openRow").offsetHeight + $("periodRow").offsetHeight + 3 * gap;
-    let avail = innerHeight - used;
-    if ((avail - $("setupRow").offsetHeight - gap) * 16 / 9 >= 640) avail -= $("setupRow").offsetHeight + gap; // room for setup too
-    host.style.maxWidth = Math.max(320, avail * 16 / 9) + "px";
+    const gap = 10, used = parseFloat(cs.paddingTop) +
+      document.querySelector(".clockcard").offsetHeight + $("openRow").offsetHeight + $("periodRow").offsetHeight + 4 * gap;
+    host.style.maxWidth = Math.max(320, (innerHeight - used) * 16 / 9) + "px";
   }
   addEventListener("resize", fitBoard); fitBoard();
   (function frame() { renderBoard(state); requestAnimationFrame(frame); })();
-  fillSelects(); render(); send();
+  fillSelects(); render(); renderLog(); renderArchive(); send();
+  if (!log.length) addLog(`Game: ${state.home.name} vs ${state.away.name}`, "start");
 }
 </script>
 </body>
